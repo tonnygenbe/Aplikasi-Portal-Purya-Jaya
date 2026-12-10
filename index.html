@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Sistem Terpadu POS & Arus Kas - Toko Besi Purya Jaya</title>
+
+    <!-- Meta Tag PWA Siap Instal untuk HP (Android / iOS) & PC -->
+    <meta name="theme-color" content="#b91c1c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Purya Jaya">
+    <meta name="application-name" content="Portal Aplikasi Purya Jaya">
+    <!-- Web App Manifest & Ikon Resmi PWA (WebAPK) -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#fef2f2', 100: '#fee2e2', 400: '#f87171', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c', 800: '#991b1b', 900: '#7f1d1d' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- SheetJS (xlsx-js-style) CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+
+    <!-- FontAwesome 6 & Lucide Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Font Inter -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+
+    <script>
+        // Inisialisasi awal sebelum DOM iframe selesai di-parse agar tidak memicu ReferenceError pada onload
+        window.currentActiveApp = 'pos';
+        window.iframeLoadingState = { pos: false, cashflow: false };
+
+        window.updateLoaderVisibility = function() {
+            const overlay = document.getElementById('iframe-loading-overlay');
+            if (!overlay) return;
+            if (window.iframeLoadingState[window.currentActiveApp]) {
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
+            }
+        };
+
+        window.hideIframeLoader = function(appKey) {
+            window.iframeLoadingState[appKey] = false;
+            window.updateLoaderVisibility();
+        };
+    </script>
+
+    <style>
+        html, body { 
+            font-family: 'Inter', sans-serif; 
+            height: 100vh !important;
+            height: 100dvh !important;
+            min-height: 100vh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* Perbaikan presisi tinggi penuh 100vh dikurangi tinggi header (96px di HP, 56px di Desktop) */
+        .portal-main-area {
+            height: calc(100vh - 96px) !important;
+            height: calc(100dvh - 96px) !important;
+            min-height: calc(100vh - 96px) !important;
+        }
+        .app-view-frame { 
+            width: 100% !important; 
+            height: calc(100vh - 96px) !important; 
+            height: calc(100dvh - 96px) !important;
+            min-height: calc(100vh - 96px) !important;
+            border: none; 
+            display: block; 
+        }
+        @media (min-width: 640px) {
+            .portal-main-area {
+                height: calc(100vh - 56px) !important;
+                height: calc(100dvh - 56px) !important;
+                min-height: calc(100vh - 56px) !important;
+            }
+            .app-view-frame { 
+                height: calc(100vh - 56px) !important; 
+                height: calc(100dvh - 56px) !important;
+                min-height: calc(100vh - 56px) !important;
+            }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen bg-slate-900 text-slate-100 flex flex-col overflow-hidden selection:bg-brand-500 selection:text-white">
+
+    <!-- TOP GLOBAL INTEGRATION BAR -->
+    <header id="portal-header" class="h-24 sm:h-14 bg-gradient-to-r from-[#1a0507] via-[#2b090d] to-[#1a0507] border-b border-red-900/60 px-2.5 sm:px-6 py-1.5 sm:py-0 flex flex-col sm:flex-row items-stretch sm:items-center justify-center sm:justify-between gap-1.5 sm:gap-3 flex-shrink-0 z-50 shadow-md transition-all w-full max-w-full overflow-hidden">
+        <!-- SISI KIRI (Spacer / Mini Badge) -->
+        <div class="hidden lg:flex items-center gap-2 flex-shrink-0">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-red-950/60 border border-red-900/60 text-red-200/90 rounded-lg text-[11px] font-medium">
+                <i class="fa-solid fa-cube text-brand-500"></i> App Portal
+            </span>
+        </div>
+
+        <!-- AREA TENGAH: BRANDING (BARIS 1 DI HP) & MENU APLIKASI (BARIS 2 DI HP) -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-4 min-w-0 flex-1 lg:justify-center">
+            <!-- Baris 1 di HP: Branding Nama Toko + Tombol Kanan Mobile -->
+            <div class="flex items-center justify-between sm:justify-start gap-2 min-w-0 flex-shrink-0">
+                <!-- Branding: Logo, Judul & Sub Judul -->
+                <div class="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1 sm:flex-initial">
+                    <img src="data:image/jpeg;base64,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" alt="Logo Purya Jaya" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl object-cover bg-white shadow-lg shadow-red-950/60 border border-red-500/30 flex-shrink-0">
+                    <div class="text-left min-w-0 flex-1 sm:flex-initial">
+                        <h1 class="font-extrabold text-xs sm:text-xl text-red-500 tracking-wide sm:tracking-wider leading-tight truncate drop-shadow-[0_2px_10px_rgba(239,68,68,0.35)]">TOKO BESI PURYA JAYA</h1>
+                        <p class="text-[11px] text-red-200/70 mt-0.5 hidden md:block font-medium">Sistem Terintegrasi Kasir POS & Arus Kas Konsolidasi</p>
+                    </div>
+                </div>
+
+                <!-- Grup Tombol Khusus Mobile (Tampil sejajar dengan Nama Toko di HP agar tidak menutupi menu) -->
+                <div class="flex sm:hidden items-center gap-1 flex-shrink-0">
+                    <button id="btn-install-mobile" onclick="openInstallModal()" title="Instal Aplikasi di HP" class="px-2 h-7 rounded-lg bg-gradient-to-r from-red-700 to-rose-600 hover:from-red-600 hover:to-rose-500 border border-red-500/40 text-white text-[10px] font-bold flex items-center gap-1 shadow flex-shrink-0">
+                        <i class="fa-solid fa-download text-[10px]"></i>
+                        <span>Instal</span>
+                    </button>
+                    <div onclick="showFirebaseDiagnostics()" title="Status Cloud" class="cursor-pointer flex items-center justify-center w-7 h-7 bg-black/35 border border-red-900/50 rounded-lg flex-shrink-0">
+                        <span id="firebase-status-dot-mobile" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    </div>
+                    <button onclick="reloadActiveApp()" title="Muat Ulang" class="w-7 h-7 rounded-lg bg-black/35 hover:bg-red-950/80 text-red-100/80 hover:text-white flex items-center justify-center border border-red-900/50 flex-shrink-0">
+                        <i class="fa-solid fa-rotate-right text-[11px]"></i>
+                    </button>
+                    <button onclick="requestConfigAccess()" title="Pengaturan" class="w-7 h-7 rounded-lg bg-red-950/70 hover:bg-red-900/80 text-red-100 flex items-center justify-center border border-red-800/60 flex-shrink-0">
+                        <i class="fa-solid fa-gear text-[11px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Divider vertikal pemisah (Desktop) -->
+            <div class="h-7 w-px bg-red-900/60 hidden sm:block flex-shrink-0"></div>
+
+            <!-- Baris 2 di HP: APP SWITCHER TABS + TOMBOL ARAH KIRI/KANAN -->
+            <div class="flex items-center gap-1 w-full sm:w-auto sm:max-w-[46vw] min-w-0">
+                <button id="btn-tab-scroll-left" type="button" onclick="scrollAppTabs(-1)" title="Geser daftar aplikasi ke kiri" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-black/35 hover:bg-red-950/80 text-red-100/80 hover:text-white border border-red-900/50 flex items-center justify-center transition-all flex-shrink-0 disabled:opacity-35 disabled:cursor-default">
+                    <i class="fa-solid fa-chevron-left text-[11px]"></i>
+                </button>
+                <div id="app-switcher-tabs" onscroll="updateTabScrollButtons()" class="flex items-center bg-black/35 border border-red-900/50 p-1 rounded-xl text-[11px] sm:text-xs font-semibold gap-1 overflow-x-auto flex-1 min-w-0 custom-scrollbar scroll-smooth">
+                    <button id="btn-switch-pos" onclick="switchApp('pos')" class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg bg-gradient-to-r from-red-700 to-rose-700 text-white shadow-sm shadow-red-950/60 transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0">
+                        <i class="fa-solid fa-cash-register"></i>
+                        <span>Kasir POS</span>
+                        <i id="lock-badge-pos" class="fa-solid fa-lock text-[10px] text-amber-400 hidden"></i>
+                    </button>
+                    <button id="btn-switch-cashflow" onclick="switchApp('cashflow')" class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-red-100/70 hover:text-white hover:bg-red-950/70 transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0">
+                        <i class="fa-solid fa-wallet"></i>
+                        <span>Arus Kas & Piutang</span>
+                        <i id="lock-badge-cashflow" class="fa-solid fa-lock text-[10px] text-amber-400 hidden"></i>
+                    </button>
+                    <!-- Container Tab Dinamis Tambahan -->
+                    <div id="dynamic-tabs-container" class="flex items-center gap-1 flex-shrink-0"></div>
+                </div>
+                <button id="btn-tab-scroll-right" type="button" onclick="scrollAppTabs(1)" title="Geser daftar aplikasi ke kanan" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-black/35 hover:bg-red-950/80 text-red-100/80 hover:text-white border border-red-900/50 flex items-center justify-center transition-all flex-shrink-0 disabled:opacity-35 disabled:cursor-default">
+                    <i class="fa-solid fa-chevron-right text-[11px]"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- LIVE SYNC STATUS, QUICK TOOLS & SETTINGS (SISI KANAN - DESKTOP/TABLET) -->
+        <div class="hidden sm:flex items-center gap-2 flex-shrink-0">
+            <!-- Tombol Instal Aplikasi (PC / Tablet) -->
+            <button id="btn-install-desktop" onclick="openInstallModal()" title="Instal sebagai Aplikasi di PC atau HP" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-red-700 to-rose-600 hover:from-red-600 hover:to-rose-500 border border-red-500/40 text-white text-[11px] font-semibold shadow-sm transition-all flex-shrink-0">
+                <i class="fa-solid fa-download text-xs"></i>
+                <span class="hidden lg:inline">Instal App</span>
+            </button>
+
+            <!-- Badge Mode Aplikasi (Muncul otomatis jika sudah dibuka sebagai aplikasi terinstal) -->
+            <span id="badge-installed-mode" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 text-[11px] font-semibold flex-shrink-0">
+                <i class="fa-solid fa-mobile-screen-button text-[10px]"></i> Mode App
+            </span>
+
+            <!-- Status Firebase -->
+            <div id="firebase-status-badge" onclick="showFirebaseDiagnostics()" title="Klik untuk cek status detail" class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1 bg-amber-950/80 border border-amber-700/60 text-amber-400 rounded-full text-[11px] font-medium transition-all hover:brightness-110 flex-shrink-0">
+                <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="firebase-status-text" class="hidden xl:inline">Menghubungkan Cloud...</span>
+            </div>
+
+            <!-- Quick Action: Muat Ulang Aplikasi Aktif -->
+            <button onclick="reloadActiveApp()" title="Muat Ulang (Refresh) Aplikasi Aktif" class="w-8 h-8 rounded-lg bg-black/35 hover:bg-red-950/80 text-red-100/80 hover:text-white flex items-center justify-center transition-all border border-red-900/50 shadow-sm flex-shrink-0">
+                <i id="icon-reload-app" class="fa-solid fa-rotate-right text-xs"></i>
+            </button>
+
+            <!-- Quick Action: Buka Aplikasi Aktif di Tab Baru -->
+            <button onclick="openActiveAppNewTab()" title="Buka Aplikasi Aktif di Tab Baru" class="flex w-8 h-8 rounded-lg bg-black/35 hover:bg-red-950/80 text-red-100/80 hover:text-white items-center justify-center transition-all border border-red-900/50 shadow-sm flex-shrink-0">
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            </button>
+
+            <!-- Quick Action: Layar Penuh (Fullscreen) -->
+            <button onclick="togglePortalFullscreen()" title="Mode Layar Penuh" class="hidden md:flex w-8 h-8 rounded-lg bg-black/35 hover:bg-red-950/80 text-red-100/80 hover:text-white items-center justify-center transition-all border border-red-900/50 shadow-sm flex-shrink-0">
+                <i id="icon-fullscreen" class="fa-solid fa-expand text-xs"></i>
+            </button>
+
+            <!-- Tombol Pengaturan URL Aplikasi (Dilindungi Password) -->
+            <button onclick="requestConfigAccess()" title="Konfigurasi URL Aplikasi" class="w-8 h-8 rounded-lg bg-red-950/70 hover:bg-red-900/80 text-red-100 hover:text-white flex items-center justify-center transition-all border border-red-800/60 shadow-sm flex-shrink-0">
+                <i class="fa-solid fa-gear text-xs"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENT DISPLAY CONTAINER -->
+    <main class="portal-main-area flex-1 w-full bg-slate-950 relative overflow-hidden">
+        <!-- LOADING OVERLAY SAAT MEMUAT IFRAME -->
+        <div id="iframe-loading-overlay" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-[2px] z-20 flex flex-col items-center justify-center pointer-events-none transition-opacity duration-300">
+            <div class="w-10 h-10 border-4 border-slate-700 border-t-brand-500 rounded-full animate-spin mb-3"></div>
+            <p class="text-xs font-medium text-slate-300 tracking-wide">Memuat Aplikasi...</p>
+        </div>
+
+        <!-- FRAME KASIR POS -->
+        <div id="container-app-pos" class="w-full h-full portal-main-area relative">
+            <div id="placeholder-pos" class="hidden absolute inset-0 bg-slate-900/95 backdrop-blur-sm z-10 flex flex-col items-center justify-center text-center p-6 text-slate-300">
+                <div class="w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center text-brand-500 text-2xl mb-4 border border-slate-700 shadow-lg">
+                    <i class="fa-solid fa-cash-register"></i>
+                </div>
+                <h2 class="text-lg font-bold text-white mb-2">URL Kasir POS Belum Diatur</h2>
+                <p class="text-xs text-slate-400 max-w-sm mb-4 leading-relaxed">Silakan masukkan URL / link aplikasi Kasir POS (Google Apps Script / Blogger) melalui menu Pengaturan Link agar aplikasi dapat dimuat otomatis.</p>
+                <button onclick="requestConfigAccess()" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition-all shadow">
+                    <i class="fa-solid fa-link"></i> Atur Link Kasir POS
+                </button>
+            </div>
+            <iframe id="iframe-pos" src="about:blank" onload="if(window.hideIframeLoader) hideIframeLoader('pos')" class="app-view-frame bg-white"></iframe>
+        </div>
+
+        <!-- FRAME ARUS KAS & BUKU PIUTANG -->
+        <div id="container-app-cashflow" class="w-full h-full portal-main-area relative hidden">
+            <div id="placeholder-cashflow" class="hidden absolute inset-0 bg-slate-900/95 backdrop-blur-sm z-10 flex flex-col items-center justify-center text-center p-6 text-slate-300">
+                <div class="w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center text-emerald-500 text-2xl mb-4 border border-slate-700 shadow-lg">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+                <h2 class="text-lg font-bold text-white mb-2">URL Arus Kas Belum Diatur</h2>
+                <p class="text-xs text-slate-400 max-w-sm mb-4 leading-relaxed">Silakan masukkan URL / link aplikasi Arus Kas & Piutang (Google Apps Script / Blogger) melalui menu Pengaturan Link agar aplikasi dapat dimuat otomatis.</p>
+                <button onclick="requestConfigAccess()" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition-all shadow">
+                    <i class="fa-solid fa-link"></i> Atur Link Arus Kas
+                </button>
+            </div>
+            <iframe id="iframe-cashflow" src="about:blank" onload="if(window.hideIframeLoader) hideIframeLoader('cashflow')" class="app-view-frame bg-white"></iframe>
+        </div>
+
+        <!-- CONTAINER DYNAMIC APPS (URL TAMBAHAN) -->
+        <div id="dynamic-apps-containers" class="w-full h-full portal-main-area"></div>
+
+        <!-- OVERLAY JIKA SEMUA APLIKASI DIKUNCI -->
+        <div id="all-apps-locked-overlay" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-sm z-20 flex flex-col items-center justify-center text-center p-6 text-slate-300">
+            <div class="w-16 h-16 rounded-2xl bg-amber-500/15 flex items-center justify-center text-amber-400 text-2xl mb-4 border border-amber-500/30 shadow-lg">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 class="text-lg font-bold text-white mb-2">Akses Aplikasi Dikunci</h2>
+            <p class="text-xs text-slate-400 max-w-sm mb-4 leading-relaxed">Semua aplikasi saat ini sedang dikunci oleh Administrator. Buka menu Pengaturan untuk mengaktifkan kembali tombol aplikasi.</p>
+            <button onclick="requestConfigAccess()" class="px-4 py-2 bg-gradient-to-r from-red-700 to-rose-600 hover:from-red-600 hover:to-rose-500 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition-all shadow">
+                <i class="fa-solid fa-unlock"></i> Buka Pengaturan
+            </button>
+        </div>
+    </main>
+
+    <!-- MODAL INSTALASI APLIKASI (HP & PC) -->
+    <div id="modal-install" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-[#140709] border border-red-900/60 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden text-slate-200 max-h-[90vh] flex flex-col">
+            <div class="bg-gradient-to-r from-[#2b090d] to-[#1a0507] border-b border-red-900/60 px-5 py-3.5 flex items-center justify-between flex-shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <img src="data:image/jpeg;base64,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" alt="Logo Purya Jaya" class="w-8 h-8 rounded-xl object-cover bg-white shadow-lg shadow-red-950/60 border border-red-500/30 flex-shrink-0">
+                    <div>
+                        <h3 class="font-bold text-sm text-white">Instal Aplikasi Purya Jaya</h3>
+                        <p class="text-[11px] text-slate-400">Siap pasang di HP (Android/iOS) &amp; PC</p>
+                    </div>
+                </div>
+                <button onclick="closeInstallModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-all">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-3.5 overflow-y-auto custom-scrollbar text-xs">
+                <!-- Tombol Instalasi Otomatis jika browser memicu beforeinstallprompt -->
+                <div id="native-install-box" class="hidden bg-brand-900/40 border border-brand-600/50 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                    <div>
+                        <p class="font-bold text-white text-xs">Instalasi Cepat Tersedia</p>
+                        <p class="text-[11px] text-slate-300">Klik tombol di samping untuk langsung memasang aplikasi.</p>
+                    </div>
+                    <button onclick="triggerNativeInstall()" class="px-3.5 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-semibold text-xs shadow flex-shrink-0">
+                        Pasang Sekarang
+                    </button>
+                </div>
+
+                <div id="install-device-hint" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 text-[11px] font-medium"></div>
+
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+                    <p class="font-bold text-white flex items-center gap-2">
+                        <i class="fa-brands fa-android text-emerald-400"></i> HP Android (Chrome / Edge)
+                    </p>
+                    <ol class="list-decimal list-inside text-[11px] text-slate-300 space-y-1 leading-relaxed">
+                        <li>Ketuk ikon titik tiga (<strong class="text-white">&#8942;</strong>) di pojok kanan atas browser.</li>
+                        <li>Pilih <strong class="text-white">Tambahkan ke Layar Utama</strong> atau <strong class="text-white">Instal aplikasi</strong>.</li>
+                        <li>Ketuk <strong class="text-white">Instal / Tambah</strong>. Ikon aplikasi akan muncul di layar utama HP.</li>
+                    </ol>
+                </div>
+
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+                    <p class="font-bold text-white flex items-center gap-2">
+                        <i class="fa-brands fa-apple text-slate-200"></i> iPhone / iPad (Safari)
+                    </p>
+                    <ol class="list-decimal list-inside text-[11px] text-slate-300 space-y-1 leading-relaxed">
+                        <li>Buka halaman ini melalui <strong class="text-white">Safari</strong>.</li>
+                        <li>Ketuk ikon <strong class="text-white">Bagikan</strong> (kotak panah ke atas) di bagian bawah/atas layar.</li>
+                        <li>Pilih <strong class="text-white">Tambah ke Layar Utama</strong>, lalu ketuk <strong class="text-white">Tambah</strong>.</li>
+                    </ol>
+                </div>
+
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+                    <p class="font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-desktop text-brand-500"></i> PC / Laptop (Chrome / Microsoft Edge)
+                    </p>
+                    <ol class="list-decimal list-inside text-[11px] text-slate-300 space-y-1 leading-relaxed">
+                        <li>Pastikan halaman dibuka lewat alamat <strong class="text-white">https://...blogspot.com</strong> (bukan file lokal).</li>
+                        <li>Klik menu (<strong class="text-white">&#8942;</strong> di Chrome) &rarr; <strong class="text-white">Transmisi, simpan, dan bagikan</strong> &rarr; <strong class="text-white">Instal halaman sebagai aplikasi...</strong> (atau <strong class="text-white">Buat pintasan...</strong> lalu centang <strong class="text-white">Buka sebagai jendela</strong>).</li>
+                        <li>Di Edge: klik <strong class="text-white">&hellip;</strong> &rarr; <strong class="text-white">Aplikasi</strong> &rarr; <strong class="text-white">Instal situs ini sebagai aplikasi</strong>.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 border-t border-slate-800 flex justify-end flex-shrink-0 bg-slate-950/50">
+                <button onclick="closeInstallModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-all">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VERIFIKASI PASSWORD / PIN KEAMANAN -->
+    <div id="modal-auth" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-[#140709] border border-red-900/60 w-full max-w-sm rounded-2xl shadow-2xl p-6 text-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
+                        <i class="fa-solid fa-lock text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm text-white">Autentikasi Diperlukan</h3>
+                        <p class="text-[10px] text-slate-400">Akses khusus Administrator</p>
+                    </div>
+                </div>
+                <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-all">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <form onsubmit="verifyPassword(event)" class="space-y-4">
+                <div>
+                    <label class="block font-medium text-xs text-slate-300 mb-1.5">
+                        Masukkan Password / PIN:
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="input-auth-pass" oninput="resetAuthError()" placeholder="Password default: 1234" class="w-full bg-slate-950 border border-slate-700 rounded-lg pl-3 pr-10 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors" autocomplete="off" autofocus>
+                        <button type="button" onclick="togglePassVisibility('input-auth-pass', this)" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-200">
+                            <i class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                    <p id="auth-error-msg" class="text-[11px] text-red-400 mt-1.5 hidden flex items-center gap-1">
+                        <i class="fa-solid fa-circle-exclamation"></i> Password salah! Silakan coba lagi.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAuthModal()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-all">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-unlock"></i> Masuk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PENGATURAN LINK APLIKASI -->
+    <div id="modal-config" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-[#140709] border border-red-900/60 w-full max-w-md rounded-2xl shadow-2xl p-6 text-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-brand-600/20 text-brand-400 border border-brand-500/30 flex items-center justify-center">
+                        <i class="fa-solid fa-sliders text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm text-white">Pengaturan Link Aplikasi</h3>
+                        <p class="text-[11px] text-slate-400">Atur URL tujuan & keamanan tombol Kasir/Arus Kas</p>
+                    </div>
+                </div>
+                <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-all">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-xs">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label class="font-medium text-slate-300">
+                            <i class="fa-solid fa-cash-register text-brand-400 mr-1.5"></i> Link Aplikasi Kasir POS
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2 py-0.5 rounded-md bg-slate-950 border border-slate-700 hover:border-amber-500/60 text-[10px] text-slate-300 transition-colors" title="Kunci & redupkan tombol Kasir POS agar tidak bisa dibuka">
+                            <input type="checkbox" id="input-lock-pos" onchange="renderAppOrderConfigList()" class="rounded text-amber-500 focus:ring-0">
+                            <i class="fa-solid fa-lock text-amber-400"></i>
+                            <span>Kunci Tombol</span>
+                        </label>
+                    </div>
+                    <input type="url" id="input-url-pos" placeholder="https://script.google.com/... atau https://..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors">
+                    <p class="text-[10px] text-slate-500 mt-1">Masukkan URL Web App GAS atau halaman Blogger Kasir POS.</p>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label class="font-medium text-slate-300">
+                            <i class="fa-solid fa-wallet text-emerald-400 mr-1.5"></i> Link Aplikasi Arus Kas & Piutang
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2 py-0.5 rounded-md bg-slate-950 border border-slate-700 hover:border-amber-500/60 text-[10px] text-slate-300 transition-colors" title="Kunci & redupkan tombol Arus Kas agar tidak bisa dibuka">
+                            <input type="checkbox" id="input-lock-cashflow" onchange="renderAppOrderConfigList()" class="rounded text-amber-500 focus:ring-0">
+                            <i class="fa-solid fa-lock text-amber-400"></i>
+                            <span>Kunci Tombol</span>
+                        </label>
+                    </div>
+                    <input type="url" id="input-url-cashflow" placeholder="https://script.google.com/... atau https://..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors">
+                    <p class="text-[10px] text-slate-500 mt-1">Masukkan URL Web App GAS atau halaman Blogger Arus Kas.</p>
+                </div>
+
+                <!-- Bagian Tambah & Kelola URL Aplikasi Baru -->
+                <div class="pt-3 border-t border-slate-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-folder-plus text-brand-400"></i> URL Aplikasi Tambahan
+                        </label>
+                        <button type="button" onclick="addCustomAppRow()" class="px-2.5 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600/30 text-brand-400 border border-brand-500/30 text-[11px] font-semibold flex items-center gap-1 transition-all">
+                            <i class="fa-solid fa-plus"></i> Tambah URL Baru
+                        </button>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mb-2.5">Tambahkan menu portal baru seperti Cek Stok, Laporan, atau Supplier.</p>
+                    <div id="custom-apps-list" class="space-y-2.5 max-h-48 overflow-y-auto custom-scrollbar pr-1">
+                        <!-- Daftar input URL tambahan akan dirender di sini -->
+                    </div>
+                </div>
+
+                <!-- Bagian Atur Posisi / Urutan Tombol Aplikasi -->
+                <div class="pt-3 border-t border-slate-800">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-up-short-wide text-brand-400"></i> Urutan Posisi Tombol Aplikasi
+                        </label>
+                        <button type="button" onclick="resetAppOrder()" class="text-[10px] text-slate-400 hover:text-white underline">
+                            Reset Urutan
+                        </button>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mb-2">Atur urutan tampil tombol nama aplikasi pada bilah navigasi (kiri ke kanan).</p>
+                    <div id="app-order-list" class="space-y-1.5 max-h-44 overflow-y-auto custom-scrollbar pr-1">
+                        <!-- Daftar urutan tombol aplikasi dirender di sini -->
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <label class="block font-medium text-slate-300 mb-2">Metode Buka Aplikasi</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-800 bg-slate-950/60 cursor-pointer hover:border-slate-700">
+                            <input type="radio" name="openMode" value="embed" id="mode-embed" checked class="text-brand-500 focus:ring-0">
+                            <span class="text-[11px] text-slate-300">Tampilkan di Sini (Embed)</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-800 bg-slate-950/60 cursor-pointer hover:border-slate-700">
+                            <input type="radio" name="openMode" value="newtab" id="mode-newtab" class="text-brand-500 focus:ring-0">
+                            <span class="text-[11px] text-slate-300">Buka Tab Baru (New Tab)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Bagian Ubah Password Konfigurasi -->
+                <div class="pt-3 border-t border-slate-800">
+                    <div class="flex items-center justify-between cursor-pointer py-1" onclick="document.getElementById('change-password-box').classList.toggle('hidden')">
+                        <label class="font-semibold text-slate-300 flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-key text-amber-400"></i> Ubah Password Konfigurasi
+                        </label>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                    </div>
+                    <div id="change-password-box" class="hidden mt-2 space-y-2">
+                        <div class="relative">
+                            <input type="password" id="input-new-pass" placeholder="Masukkan Password baru..." class="w-full bg-slate-950 border border-slate-700 rounded-lg pl-3 pr-10 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors" autocomplete="new-password">
+                            <button type="button" onclick="togglePassVisibility('input-new-pass', this)" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-200">
+                                <i class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-slate-500">Biarkan kosong jika tidak ingin mengubah password saat ini.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-slate-800">
+                <button onclick="closeConfigModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-all">
+                    Batal
+                </button>
+                <button onclick="saveAppConfig()" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-md transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan & Terapkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY_POS = 'purya_jaya_url_pos';
+        const STORAGE_KEY_CASHFLOW = 'purya_jaya_url_cashflow';
+        const STORAGE_KEY_LOCK_POS = 'purya_jaya_lock_pos';
+        const STORAGE_KEY_LOCK_CASHFLOW = 'purya_jaya_lock_cashflow';
+        const STORAGE_KEY_CUSTOM_APPS = 'purya_jaya_custom_apps';
+        const STORAGE_KEY_APP_ORDER = 'purya_jaya_app_order';
+        const STORAGE_KEY_MODE = 'purya_jaya_open_mode';
+        const STORAGE_KEY_PASS = 'purya_jaya_config_pass';
+        window.DEFAULT_PASS = '1234';
+
+        let tempCustomApps = [];
+        let tempAppOrder = [];
+        let deferredInstallPrompt = null;
+
+        const PJ_LOGO_DATA_URI = "data:image/jpeg;base64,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";
+
+        // Buat ikon PNG 192x192 & 512x512 dari logo PJ untuk manifest & iOS apple-touch-icon
+        function generatePwaIconPng(imgEl, size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            ctx.drawImage(imgEl, 0, 0, size, size);
+            return canvas.toDataURL('image/png');
+        }
+
+        function initBloggerPwaManifest() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((reg) => console.log('Service Worker aktif:', reg.scope))
+                    .catch((err) => console.warn('Gagal mendaftarkan Service Worker:', err));
+            }
+        }
+
+        function updateStandaloneInstallUI() {
+            const isStandalone =
+                (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                window.navigator.standalone === true;
+
+            const btnMobile = document.getElementById('btn-install-mobile');
+            const btnDesktop = document.getElementById('btn-install-desktop');
+            const badgeInstalled = document.getElementById('badge-installed-mode');
+
+            if (isStandalone) {
+                if (btnMobile) btnMobile.classList.add('hidden');
+                if (btnDesktop) btnDesktop.classList.add('hidden');
+                if (badgeInstalled) {
+                    badgeInstalled.classList.remove('hidden');
+                    badgeInstalled.classList.add('flex');
+                }
+            }
+        }
+
+        function openInstallModal() {
+            const hint = document.getElementById('install-device-hint');
+            const ua = navigator.userAgent || '';
+            if (hint) {
+                if (/iPhone|iPad|iPod/i.test(ua)) {
+                    hint.innerHTML = 'Perangkat terdeteksi: <strong>iOS</strong> &mdash; gunakan Safari &rarr; Bagikan &rarr; Tambah ke Layar Utama.';
+                } else if (/Android/i.test(ua)) {
+                    hint.innerHTML = 'Perangkat terdeteksi: <strong>Android</strong> &mdash; ketuk menu &#8942; Chrome &rarr; Tambahkan ke Layar Utama.';
+                } else {
+                    hint.innerHTML = 'Perangkat terdeteksi: <strong>PC / Desktop</strong> &mdash; klik &#8942; Chrome &rarr; Transmisi, simpan, dan bagikan &rarr; Instal halaman sebagai aplikasi / Buat pintasan.';
+                }
+            }
+            document.getElementById('modal-install').classList.remove('hidden');
+        }
+
+        function closeInstallModal() {
+            document.getElementById('modal-install').classList.add('hidden');
+        }
+
+        function triggerNativeInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.then(() => {
+                deferredInstallPrompt = null;
+                const nativeBox = document.getElementById('native-install-box');
+                if (nativeBox) nativeBox.classList.add('hidden');
+            });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const nativeBox = document.getElementById('native-install-box');
+            if (nativeBox) nativeBox.classList.remove('hidden');
+        });
+
+        function getCustomApps() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_APPS);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function normalizeAppOrder(orderArr, customAppsList) {
+            const customList = Array.isArray(customAppsList) ? customAppsList : getCustomApps();
+            const validIds = new Set(['pos', 'cashflow', ...customList.map(a => a.id)]);
+            const result = [];
+            if (Array.isArray(orderArr)) {
+                orderArr.forEach(id => {
+                    if (validIds.has(id) && !result.includes(id)) {
+                        result.push(id);
+                    }
+                });
+            }
+            ['pos', 'cashflow', ...customList.map(a => a.id)].forEach(id => {
+                if (!result.includes(id)) result.push(id);
+            });
+            return result;
+        }
+
+        function getAppOrder(customAppsList) {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_APP_ORDER);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return normalizeAppOrder(parsed, customAppsList);
+            } catch (e) {
+                return normalizeAppOrder([], customAppsList);
+            }
+        }
+
+        function getConfigPassword() {
+            return localStorage.getItem(STORAGE_KEY_PASS) || window.DEFAULT_PASS;
+        }
+
+        function resetAuthError() {
+            const input = document.getElementById('input-auth-pass');
+            const errMsg = document.getElementById('auth-error-msg');
+            if (input) input.classList.remove('border-red-500');
+            if (errMsg) errMsg.classList.add('hidden');
+        }
+
+        function requestConfigAccess() {
+            const input = document.getElementById('input-auth-pass');
+            input.value = '';
+            input.type = 'password';
+            resetAuthError();
+            document.getElementById('modal-auth').classList.remove('hidden');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closeAuthModal() {
+            resetAuthError();
+            document.getElementById('modal-auth').classList.add('hidden');
+        }
+
+        function verifyPassword(event) {
+            if (event) event.preventDefault();
+            const inputVal = document.getElementById('input-auth-pass').value;
+            const correctPass = getConfigPassword();
+
+            if (inputVal === correctPass) {
+                closeAuthModal();
+                openConfigModal();
+            } else {
+                const errMsg = document.getElementById('auth-error-msg');
+                errMsg.classList.remove('hidden');
+                const input = document.getElementById('input-auth-pass');
+                input.classList.add('border-red-500');
+                input.focus();
+                input.select();
+            }
+        }
+
+        function togglePassVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash text-xs';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye text-xs';
+            }
+        }
+
+        function getAppUrls() {
+            const customApps = getCustomApps();
+            return {
+                // Default dikosongkan agar tidak error 404 di Blogger saat pertama kali dipasang
+                pos: localStorage.getItem(STORAGE_KEY_POS) || '',
+                cashflow: localStorage.getItem(STORAGE_KEY_CASHFLOW) || '',
+                posLocked: localStorage.getItem(STORAGE_KEY_LOCK_POS) === '1',
+                cashflowLocked: localStorage.getItem(STORAGE_KEY_LOCK_CASHFLOW) === '1',
+                customApps: customApps,
+                appOrder: getAppOrder(customApps),
+                mode: localStorage.getItem(STORAGE_KEY_MODE) || 'embed'
+            };
+        }
+
+        function isAppLocked(appKey, urlsObj) {
+            const urls = urlsObj || getAppUrls();
+            if (appKey === 'pos') return !!urls.posLocked;
+            if (appKey === 'cashflow') return !!urls.cashflowLocked;
+            const found = (urls.customApps || []).find(a => a.id === appKey);
+            return !!(found && found.locked);
+        }
+
+        function getAppDisplayName(appKey, urlsObj) {
+            const urls = urlsObj || getAppUrls();
+            if (appKey === 'pos') return 'Kasir POS';
+            if (appKey === 'cashflow') return 'Arus Kas & Piutang';
+            const found = (urls.customApps || []).find(a => a.id === appKey);
+            return found ? found.name : 'Aplikasi';
+        }
+
+        function findFirstUnlockedApp(urlsObj) {
+            const urls = urlsObj || getAppUrls();
+            const order = urls.appOrder || getAppOrder(urls.customApps);
+            for (const key of order) {
+                if (!isAppLocked(key, urls)) return key;
+            }
+            return null;
+        }
+
+        function renderCustomAppsConfigList() {
+            const listEl = document.getElementById('custom-apps-list');
+            if (!listEl) return;
+
+            if (tempCustomApps.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-3 px-2 rounded-lg border border-dashed border-slate-800 text-[11px] text-slate-500">Belum ada URL tambahan. Klik <b>+ Tambah URL Baru</b> untuk menambahkan.</div>`;
+                return;
+            }
+
+            const iconOptions = [
+                { val: 'fa-boxes-stacked', label: 'Gudang / Stok' },
+                { val: 'fa-chart-line', label: 'Laporan / Grafik' },
+                { val: 'fa-truck', label: 'Supplier / Pengiriman' },
+                { val: 'fa-file-invoice-dollar', label: 'Faktur / Nota' },
+                { val: 'fa-users', label: 'Pelanggan / Karyawan' },
+                { val: 'fa-globe', label: 'Web / Umum' }
+            ];
+
+            listEl.innerHTML = tempCustomApps.map((app, index) => `
+                <div class="p-2.5 rounded-xl bg-slate-950/90 border ${app.locked ? 'border-amber-700/60' : 'border-slate-800'} space-y-2 relative group">
+                    <div class="flex items-center gap-2">
+                        <select onchange="updateCustomAppField(${index}, 'icon', this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-brand-500">
+                            ${iconOptions.map(opt => `<option value="${opt.val}" ${app.icon === opt.val ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                        </select>
+                        <input type="text" value="${app.name.replace(/"/g, '&quot;')}" oninput="updateCustomAppField(${index}, 'name', this.value)" placeholder="Nama Menu (mis: Cek Stok)" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
+                        <button type="button" onclick="toggleCustomAppLock(${index})" title="${app.locked ? 'Buka kunci tombol ini' : 'Kunci & redupkan tombol ini'}" class="w-7 h-7 rounded-lg ${app.locked ? 'bg-amber-500/20 text-amber-400 border-amber-500/50' : 'bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-amber-400 border-slate-700'} border flex items-center justify-center transition-all flex-shrink-0">
+                            <i class="fa-solid ${app.locked ? 'fa-lock' : 'fa-lock-open'} text-[11px]"></i>
+                        </button>
+                        <button type="button" onclick="removeCustomAppRow(${index})" title="Hapus URL ini" class="w-7 h-7 rounded-lg bg-red-950/60 hover:bg-red-600 text-red-400 hover:text-white border border-red-800/50 flex items-center justify-center transition-all flex-shrink-0">
+                            <i class="fa-solid fa-trash-can text-[11px]"></i>
+                        </button>
+                    </div>
+                    <input type="url" value="${app.url.replace(/"/g, '&quot;')}" oninput="updateCustomAppField(${index}, 'url', this.value)" placeholder="https://script.google.com/... atau https://..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
+                </div>
+            `).join('');
+        }
+
+        function addCustomAppRow() {
+            const newId = 'custom_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            tempCustomApps.push({
+                id: newId,
+                name: '',
+                url: '',
+                icon: 'fa-boxes-stacked',
+                locked: false
+            });
+            tempAppOrder = normalizeAppOrder([...tempAppOrder, newId], tempCustomApps);
+            renderCustomAppsConfigList();
+            renderAppOrderConfigList();
+            const listEl = document.getElementById('custom-apps-list');
+            if (listEl) listEl.scrollTop = listEl.scrollHeight;
+        }
+
+        function toggleCustomAppLock(index) {
+            if (tempCustomApps[index]) {
+                tempCustomApps[index].locked = !tempCustomApps[index].locked;
+                renderCustomAppsConfigList();
+                renderAppOrderConfigList();
+            }
+        }
+
+        function updateCustomAppField(index, field, value) {
+            if (tempCustomApps[index]) {
+                tempCustomApps[index][field] = value;
+                if (field === 'name' || field === 'icon') {
+                    renderAppOrderConfigList();
+                }
+            }
+        }
+
+        function removeCustomAppRow(index) {
+            const removed = tempCustomApps[index];
+            tempCustomApps.splice(index, 1);
+            if (removed) {
+                tempAppOrder = tempAppOrder.filter(id => id !== removed.id);
+            }
+            tempAppOrder = normalizeAppOrder(tempAppOrder, tempCustomApps);
+            renderCustomAppsConfigList();
+            renderAppOrderConfigList();
+        }
+
+        function moveAppOrder(index, direction) {
+            const targetIdx = index + direction;
+            if (targetIdx < 0 || targetIdx >= tempAppOrder.length) return;
+            const tmp = tempAppOrder[index];
+            tempAppOrder[index] = tempAppOrder[targetIdx];
+            tempAppOrder[targetIdx] = tmp;
+            renderAppOrderConfigList();
+        }
+
+        function resetAppOrder() {
+            tempAppOrder = normalizeAppOrder([], tempCustomApps);
+            renderAppOrderConfigList();
+        }
+
+        function renderAppOrderConfigList() {
+            const listEl = document.getElementById('app-order-list');
+            if (!listEl) return;
+            tempAppOrder = normalizeAppOrder(tempAppOrder, tempCustomApps);
+
+            const posLocked = document.getElementById('input-lock-pos')?.checked;
+            const cfLocked = document.getElementById('input-lock-cashflow')?.checked;
+
+            listEl.innerHTML = tempAppOrder.map((key, index) => {
+                let label = '';
+                let icon = 'fa-globe';
+                let locked = false;
+
+                if (key === 'pos') {
+                    label = 'Kasir POS';
+                    icon = 'fa-cash-register';
+                    locked = !!posLocked;
+                } else if (key === 'cashflow') {
+                    label = 'Arus Kas & Piutang';
+                    icon = 'fa-wallet';
+                    locked = !!cfLocked;
+                } else {
+                    const custom = tempCustomApps.find(a => a.id === key);
+                    label = (custom && custom.name.trim()) ? custom.name.trim() : 'Aplikasi Baru';
+                    icon = (custom && custom.icon) ? custom.icon : 'fa-globe';
+                    locked = !!(custom && custom.locked);
+                }
+
+                const isFirst = index === 0;
+                const isLast = index === tempAppOrder.length - 1;
+
+                return `
+                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-slate-800">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-5 h-5 rounded bg-slate-900 border border-slate-700 text-[10px] font-bold text-slate-400 flex items-center justify-center flex-shrink-0">${index + 1}</span>
+                            <i class="fa-solid ${icon} text-[11px] text-brand-400 flex-shrink-0"></i>
+                            <span class="text-xs font-medium text-slate-200 truncate">${label.replace(/</g, '&lt;')}</span>
+                            ${locked ? '<i class="fa-solid fa-lock text-[10px] text-amber-400 flex-shrink-0" title="Terkunci"></i>' : ''}
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                            <button type="button" onclick="moveAppOrder(${index}, -1)" ${isFirst ? 'disabled' : ''} title="Geser ke atas / kiri" class="w-6 h-6 rounded bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-all">
+                                <i class="fa-solid fa-chevron-up text-[10px]"></i>
+                            </button>
+                            <button type="button" onclick="moveAppOrder(${index}, 1)" ${isLast ? 'disabled' : ''} title="Geser ke bawah / kanan" class="w-6 h-6 rounded bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-all">
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openConfigModal() {
+            const urls = getAppUrls();
+            document.getElementById('input-url-pos').value = urls.pos;
+            document.getElementById('input-url-cashflow').value = urls.cashflow;
+            document.getElementById('input-lock-pos').checked = !!urls.posLocked;
+            document.getElementById('input-lock-cashflow').checked = !!urls.cashflowLocked;
+            document.getElementById('input-new-pass').value = '';
+            document.getElementById('change-password-box').classList.add('hidden');
+            
+            // Salin daftar aplikasi kustom & urutan tombol ke state sementara untuk diedit
+            tempCustomApps = JSON.parse(JSON.stringify(urls.customApps || []));
+            tempAppOrder = normalizeAppOrder(urls.appOrder || [], tempCustomApps);
+            renderCustomAppsConfigList();
+            renderAppOrderConfigList();
+
+            if (urls.mode === 'newtab') {
+                document.getElementById('mode-newtab').checked = true;
+            } else {
+                document.getElementById('mode-embed').checked = true;
+            }
+
+            document.getElementById('modal-config').classList.remove('hidden');
+        }
+
+        function closeConfigModal() {
+            document.getElementById('modal-config').classList.add('hidden');
+        }
+
+        function showPortalToast(message, type = 'success') {
+            let toast = document.getElementById('portal-action-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'portal-action-toast';
+                toast.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all border';
+                document.body.appendChild(toast);
+            }
+            if (type === 'error') {
+                toast.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all border bg-red-950 border-red-700 text-red-200';
+                toast.innerHTML = `<i class="fa-solid fa-circle-exclamation text-red-400"></i> <span>${message}</span>`;
+            } else {
+                toast.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all border bg-slate-900 border-brand-500/50 text-white';
+                toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span>${message}</span>`;
+            }
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => { if (toast) toast.remove(); }, 3000);
+        }
+
+        async function saveAppConfig() {
+            const posUrl = document.getElementById('input-url-pos').value.trim();
+            const cashflowUrl = document.getElementById('input-url-cashflow').value.trim();
+            const posLocked = document.getElementById('input-lock-pos').checked;
+            const cashflowLocked = document.getElementById('input-lock-cashflow').checked;
+            const mode = document.querySelector('input[name="openMode"]:checked').value;
+            const newPass = document.getElementById('input-new-pass').value.trim();
+
+            // Validasi & bersihkan URL tambahan yang kosong namanya
+            const validCustomApps = tempCustomApps
+                .map(app => ({
+                    id: app.id,
+                    name: (app.name || '').trim() || 'Aplikasi Baru',
+                    url: (app.url || '').trim(),
+                    icon: app.icon || 'fa-globe',
+                    locked: !!app.locked
+                }))
+                .filter(app => app.url !== '' || app.name !== 'Aplikasi Baru');
+
+            const normalizedOrder = normalizeAppOrder(tempAppOrder, validCustomApps);
+
+            // Simpan atau hapus URL jika dikosongkan
+            localStorage.setItem(STORAGE_KEY_POS, posUrl);
+            localStorage.setItem(STORAGE_KEY_CASHFLOW, cashflowUrl);
+            localStorage.setItem(STORAGE_KEY_LOCK_POS, posLocked ? '1' : '0');
+            localStorage.setItem(STORAGE_KEY_LOCK_CASHFLOW, cashflowLocked ? '1' : '0');
+            localStorage.setItem(STORAGE_KEY_CUSTOM_APPS, JSON.stringify(validCustomApps));
+            localStorage.setItem(STORAGE_KEY_APP_ORDER, JSON.stringify(normalizedOrder));
+            if (newPass) localStorage.setItem(STORAGE_KEY_PASS, newPass);
+            localStorage.setItem(STORAGE_KEY_MODE, mode);
+
+            // Sinkronisasi data lengkap (URL, Status Kunci, Urutan Tombol, Custom Apps, Mode, dan PIN) ke Firebase Firestore jika terhubung
+            if (window.syncConfigToFirestore) {
+                try {
+                    const currentPass = newPass || getConfigPassword();
+                    await window.syncConfigToFirestore({
+                        posUrl: posUrl,
+                        cashflowUrl: cashflowUrl,
+                        posLocked: posLocked,
+                        cashflowLocked: cashflowLocked,
+                        customApps: validCustomApps,
+                        appOrder: normalizedOrder,
+                        openMode: mode,
+                        configPin: currentPass,
+                        updatedAt: new Date().toISOString()
+                    });
+                } catch (err) {
+                    console.error("Gagal sinkronisasi ke Firebase:", err);
+                }
+            }
+
+            closeConfigModal();
+            loadAppFrames();
+            
+            // Pastikan tab aktif masih ada & tidak sedang dikunci
+            const urlsNow = getAppUrls();
+            const stillExists = window.currentActiveApp === 'pos' || 
+                                window.currentActiveApp === 'cashflow' || 
+                                validCustomApps.some(a => a.id === window.currentActiveApp);
+            const targetKey = (stillExists && !isAppLocked(window.currentActiveApp, urlsNow))
+                ? window.currentActiveApp
+                : findFirstUnlockedApp(urlsNow);
+            switchApp(targetKey || window.currentActiveApp, true);
+            showPortalToast('Pengaturan & daftar URL berhasil disimpan!');
+        }
+
+        function applyAppSwitcherOrder() {
+            const switcher = document.getElementById('app-switcher-tabs');
+            const btnPos = document.getElementById('btn-switch-pos');
+            const btnCashflow = document.getElementById('btn-switch-cashflow');
+            const dynContainer = document.getElementById('dynamic-tabs-container');
+            if (!switcher || !btnPos || !btnCashflow) return;
+
+            const customApps = getCustomApps();
+            const order = getAppOrder(customApps);
+
+            // Gunakan flex-nowrap ordering via appendChild agar semua tombol (bawaan & kustom) ikut urutan user
+            order.forEach(key => {
+                if (key === 'pos') {
+                    switcher.appendChild(btnPos);
+                } else if (key === 'cashflow') {
+                    switcher.appendChild(btnCashflow);
+                } else {
+                    const customBtn = document.getElementById(`btn-switch-${key}`);
+                    if (customBtn) switcher.appendChild(customBtn);
+                }
+            });
+            if (dynContainer) dynContainer.classList.add('hidden');
+            updateTabScrollButtons();
+        }
+
+        function scrollAppTabs(direction) {
+            const switcher = document.getElementById('app-switcher-tabs');
+            if (!switcher) return;
+            const step = Math.max(160, Math.round(switcher.clientWidth * 0.65));
+            switcher.scrollBy({ left: step * direction, behavior: 'smooth' });
+            setTimeout(updateTabScrollButtons, 280);
+        }
+
+        function updateTabScrollButtons() {
+            const switcher = document.getElementById('app-switcher-tabs');
+            const btnLeft = document.getElementById('btn-tab-scroll-left');
+            const btnRight = document.getElementById('btn-tab-scroll-right');
+            if (!switcher || !btnLeft || !btnRight) return;
+
+            const maxScroll = switcher.scrollWidth - switcher.clientWidth;
+            btnLeft.disabled = switcher.scrollLeft <= 2;
+            btnRight.disabled = maxScroll <= 2 || switcher.scrollLeft >= maxScroll - 2;
+        }
+
+        window.addEventListener('resize', updateTabScrollButtons);
+
+        function renderDynamicTabsAndFrames() {
+            const customApps = getCustomApps();
+            const switcher = document.getElementById('app-switcher-tabs');
+            const framesContainer = document.getElementById('dynamic-apps-containers');
+            if (!switcher || !framesContainer) return;
+
+            // Hapus tombol kustom lama sebelum merender ulang sesuai urutan terbaru
+            switcher.querySelectorAll('[data-custom-app-btn="1"]').forEach(el => el.remove());
+
+            customApps.forEach(app => {
+                const isActive = window.currentActiveApp === app.id;
+                const isLocked = !!app.locked;
+                let btnClass = "px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-red-100/70 hover:text-white hover:bg-red-950/70 transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0";
+                if (isLocked) {
+                    btnClass = "px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg bg-black/40 text-slate-500 opacity-45 cursor-not-allowed transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0";
+                } else if (isActive) {
+                    btnClass = "px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg bg-gradient-to-r from-red-700 to-rose-700 text-white shadow-sm shadow-red-950/60 transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0";
+                }
+                const btn = document.createElement('button');
+                btn.id = `btn-switch-${app.id}`;
+                btn.setAttribute('data-custom-app-btn', '1');
+                btn.setAttribute('onclick', `switchApp('${app.id}')`);
+                btn.title = isLocked ? 'Aplikasi dikunci oleh Admin' : app.name;
+                btn.className = btnClass;
+                btn.innerHTML = `<i class="fa-solid ${app.icon || 'fa-globe'}"></i><span>${app.name}</span>${isLocked ? '<i class="fa-solid fa-lock text-[10px] text-amber-400"></i>' : ''}`;
+                switcher.appendChild(btn);
+            });
+
+            applyAppSwitcherOrder();
+
+            // Sinkronkan container iframe dinamis tanpa me-reload iframe yang URL-nya tidak berubah
+            const existingContainers = Array.from(framesContainer.children);
+            const validIds = new Set(customApps.map(a => `container-app-${a.id}`));
+
+            existingContainers.forEach(el => {
+                if (!validIds.has(el.id)) {
+                    el.remove();
+                }
+            });
+
+            customApps.forEach(app => {
+                if (typeof window.iframeLoadingState[app.id] === 'undefined') {
+                    window.iframeLoadingState[app.id] = false;
+                }
+
+                let appWrapper = document.getElementById(`container-app-${app.id}`);
+                if (!appWrapper) {
+                    appWrapper = document.createElement('div');
+                    appWrapper.id = `container-app-${app.id}`;
+                    appWrapper.className = `w-full h-full portal-main-area relative ${window.currentActiveApp === app.id ? '' : 'hidden'}`;
+                    appWrapper.innerHTML = `
+                        <div id="placeholder-${app.id}" class="hidden absolute inset-0 bg-slate-900/95 backdrop-blur-sm z-10 flex flex-col items-center justify-center text-center p-6 text-slate-300">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center text-brand-500 text-2xl mb-4 border border-slate-700 shadow-lg">
+                                <i class="fa-solid ${app.icon || 'fa-globe'}"></i>
+                            </div>
+                            <h2 class="text-lg font-bold text-white mb-2">URL ${app.name} Belum Diatur</h2>
+                            <p class="text-xs text-slate-400 max-w-sm mb-4 leading-relaxed">Silakan masukkan URL / link aplikasi ini melalui menu Pengaturan Link agar dapat dimuat otomatis.</p>
+                            <button onclick="requestConfigAccess()" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition-all shadow">
+                                <i class="fa-solid fa-link"></i> Atur Link Aplikasi
+                            </button>
+                        </div>
+                        <iframe id="iframe-${app.id}" src="about:blank" onload="if(window.hideIframeLoader) hideIframeLoader('${app.id}')" class="app-view-frame bg-white"></iframe>
+                    `;
+                    framesContainer.appendChild(appWrapper);
+                }
+
+                const iframeEl = document.getElementById(`iframe-${app.id}`);
+                const placeholderEl = document.getElementById(`placeholder-${app.id}`);
+                if (app.url && !app.locked) {
+                    if (iframeEl.getAttribute('src') !== app.url) {
+                        window.iframeLoadingState[app.id] = true;
+                        iframeEl.src = app.url;
+                    }
+                    placeholderEl.classList.add('hidden');
+                } else if (app.locked) {
+                    iframeEl.src = 'about:blank';
+                    window.iframeLoadingState[app.id] = false;
+                    placeholderEl.classList.add('hidden');
+                } else {
+                    iframeEl.src = 'about:blank';
+                    window.iframeLoadingState[app.id] = false;
+                    placeholderEl.classList.remove('hidden');
+                }
+            });
+        }
+
+        function loadAppFrames() {
+            const urls = getAppUrls();
+            const iframePos = document.getElementById('iframe-pos');
+            const iframeCashflow = document.getElementById('iframe-cashflow');
+            const placeholderPos = document.getElementById('placeholder-pos');
+            const placeholderCashflow = document.getElementById('placeholder-cashflow');
+
+            if (urls.pos && !urls.posLocked) {
+                if (iframePos.getAttribute('src') !== urls.pos) {
+                    window.iframeLoadingState.pos = true;
+                    iframePos.src = urls.pos;
+                }
+                placeholderPos.classList.add('hidden');
+            } else if (urls.posLocked) {
+                iframePos.src = 'about:blank';
+                window.iframeLoadingState.pos = false;
+                placeholderPos.classList.add('hidden');
+            } else {
+                iframePos.src = 'about:blank';
+                window.iframeLoadingState.pos = false;
+                placeholderPos.classList.remove('hidden');
+            }
+
+            if (urls.cashflow && !urls.cashflowLocked) {
+                if (iframeCashflow.getAttribute('src') !== urls.cashflow) {
+                    window.iframeLoadingState.cashflow = true;
+                    iframeCashflow.src = urls.cashflow;
+                }
+                placeholderCashflow.classList.add('hidden');
+            } else if (urls.cashflowLocked) {
+                iframeCashflow.src = 'about:blank';
+                window.iframeLoadingState.cashflow = false;
+                placeholderCashflow.classList.add('hidden');
+            } else {
+                iframeCashflow.src = 'about:blank';
+                window.iframeLoadingState.cashflow = false;
+                placeholderCashflow.classList.remove('hidden');
+            }
+
+            renderDynamicTabsAndFrames();
+            if (isAppLocked(window.currentActiveApp, urls)) {
+                const fallbackKey = findFirstUnlockedApp(urls);
+                switchApp(fallbackKey || window.currentActiveApp, true);
+            } else {
+                switchApp(window.currentActiveApp, true);
+            }
+            window.updateLoaderVisibility();
+        }
+
+        function getActiveAppUrl() {
+            const urls = getAppUrls();
+            if (window.currentActiveApp === 'pos') return urls.pos;
+            if (window.currentActiveApp === 'cashflow') return urls.cashflow;
+            const custom = (urls.customApps || []).find(a => a.id === window.currentActiveApp);
+            return custom ? custom.url : '';
+        }
+
+        // Fitur Baru: Muat ulang iframe aktif tanpa me-reload seluruh halaman portal
+        function reloadActiveApp() {
+            if (isAppLocked(window.currentActiveApp)) {
+                showPortalToast('Aplikasi "' + getAppDisplayName(window.currentActiveApp) + '" sedang dikunci.', 'error');
+                return;
+            }
+            const targetUrl = getActiveAppUrl();
+            const targetIframe = document.getElementById(`iframe-${window.currentActiveApp}`);
+            const icon = document.getElementById('icon-reload-app');
+
+            if (!targetUrl || !targetIframe) {
+                showPortalToast('URL aplikasi belum diatur!', 'error');
+                return;
+            }
+
+            if (icon) icon.classList.add('fa-spin');
+            window.iframeLoadingState[window.currentActiveApp] = true;
+            window.updateLoaderVisibility();
+
+            // Paksa reload iframe
+            targetIframe.src = targetUrl;
+            setTimeout(() => {
+                if (icon) icon.classList.remove('fa-spin');
+            }, 800);
+        }
+
+        // Fitur Baru: Buka aplikasi aktif di Tab Baru kapan saja
+        function openActiveAppNewTab() {
+            if (isAppLocked(window.currentActiveApp)) {
+                showPortalToast('Aplikasi "' + getAppDisplayName(window.currentActiveApp) + '" sedang dikunci.', 'error');
+                return;
+            }
+            const targetUrl = getActiveAppUrl();
+            if (targetUrl) {
+                window.open(targetUrl, '_blank');
+            } else {
+                showPortalToast('URL aplikasi belum diatur!', 'error');
+            }
+        }
+
+        // Fitur Baru: Mode Layar Penuh (Fullscreen)
+        function togglePortalFullscreen() {
+            const icon = document.getElementById('icon-fullscreen');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                    if (icon) icon.className = 'fa-solid fa-compress text-xs';
+                }).catch(() => {
+                    showPortalToast('Browser membatasi mode layar penuh.', 'error');
+                });
+            } else {
+                document.exitFullscreen().then(() => {
+                    if (icon) icon.className = 'fa-solid fa-expand text-xs';
+                });
+            }
+        }
+
+        function switchApp(appKey, silent = false) {
+            const urls = getAppUrls();
+            const btnPos = document.getElementById('btn-switch-pos');
+            const btnCashflow = document.getElementById('btn-switch-cashflow');
+            const lockBadgePos = document.getElementById('lock-badge-pos');
+            const lockBadgeCashflow = document.getElementById('lock-badge-cashflow');
+            const containerPos = document.getElementById('container-app-pos');
+            const containerCashflow = document.getElementById('container-app-cashflow');
+            const lockedOverlay = document.getElementById('all-apps-locked-overlay');
+
+            // Jika tombol yang diklik sedang dikunci, cegah akses kecuali saat inisialisasi fallback
+            if (isAppLocked(appKey, urls)) {
+                if (!silent) {
+                    showPortalToast('Aplikasi "' + getAppDisplayName(appKey, urls) + '" sedang dikunci.', 'error');
+                    return;
+                }
+            }
+
+            window.currentActiveApp = appKey;
+
+            // Tentukan targetUrl untuk pengecekan mode newtab
+            let targetUrl = '';
+            if (appKey === 'pos') targetUrl = urls.pos;
+            else if (appKey === 'cashflow') targetUrl = urls.cashflow;
+            else {
+                const found = (urls.customApps || []).find(a => a.id === appKey);
+                if (found) targetUrl = found.url;
+            }
+
+            // Jika user memilih mode 'Buka Tab Baru' (New Tab)
+            if (!silent && urls.mode === 'newtab' && !isAppLocked(appKey, urls)) {
+                if (targetUrl) {
+                    window.open(targetUrl, '_blank');
+                    return;
+                }
+            }
+
+            const activeBtnClass = "px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg bg-gradient-to-r from-red-700 to-rose-700 text-white shadow-sm shadow-red-950/60 transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0";
+            const inactiveBtnClass = "px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-red-100/70 hover:text-white hover:bg-red-950/70 transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0";
+            const lockedBtnClass = "px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg bg-black/40 text-slate-500 opacity-45 cursor-not-allowed transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0";
+
+            const allLocked = findFirstUnlockedApp(urls) === null;
+            if (lockedOverlay) {
+                lockedOverlay.classList.toggle('hidden', !allLocked);
+            }
+
+            // Reset semua tampilan tab dan container bawaan
+            btnPos.className = urls.posLocked ? lockedBtnClass : (appKey === 'pos' && !allLocked ? activeBtnClass : inactiveBtnClass);
+            btnPos.title = urls.posLocked ? 'Aplikasi dikunci oleh Admin' : 'Kasir POS';
+            if (lockBadgePos) lockBadgePos.classList.toggle('hidden', !urls.posLocked);
+
+            btnCashflow.className = urls.cashflowLocked ? lockedBtnClass : (appKey === 'cashflow' && !allLocked ? activeBtnClass : inactiveBtnClass);
+            btnCashflow.title = urls.cashflowLocked ? 'Aplikasi dikunci oleh Admin' : 'Arus Kas & Piutang';
+            if (lockBadgeCashflow) lockBadgeCashflow.classList.toggle('hidden', !urls.cashflowLocked);
+
+            containerPos.classList.toggle('hidden', allLocked || appKey !== 'pos' || urls.posLocked);
+            containerCashflow.classList.toggle('hidden', allLocked || appKey !== 'cashflow' || urls.cashflowLocked);
+
+            // Update tampilan semua tab dan container kustom
+            (urls.customApps || []).forEach(app => {
+                const customBtn = document.getElementById(`btn-switch-${app.id}`);
+                const customContainer = document.getElementById(`container-app-${app.id}`);
+                const isSelected = app.id === appKey && !allLocked && !app.locked;
+                if (customBtn) {
+                    customBtn.className = app.locked ? lockedBtnClass : (isSelected ? activeBtnClass : inactiveBtnClass);
+                    customBtn.title = app.locked ? 'Aplikasi dikunci oleh Admin' : app.name;
+                }
+                if (customContainer) customContainer.classList.toggle('hidden', !isSelected);
+            });
+
+            if (appKey === 'cashflow') {
+                // Reload data arus kas saat membuka tab agar transaksi POS terbaru langsung tampil
+                const iframeCashflow = document.getElementById('iframe-cashflow');
+                if (iframeCashflow && iframeCashflow.contentWindow && iframeCashflow.contentWindow.renderOverview) {
+                    try {
+                        iframeCashflow.contentWindow.renderOverview();
+                    } catch (e) {
+                        // Handled cross-origin frame restriction gracefully
+                    }
+                }
+            }
+
+            window.updateLoaderVisibility();
+        }
+
+        // Jalankan saat pertama kali dimuat
+        window.onload = function() {
+            initBloggerPwaManifest();
+            updateStandaloneInstallUI();
+            loadAppFrames();
+            switchApp(findFirstUnlockedApp() || 'pos', true);
+            setTimeout(updateTabScrollButtons, 150);
+        };
+    </script>
+
+    <!-- FIREBASE MODULE INTEGRATION -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cetak-nota-toko';
+        const defaultFirebaseConfig = {
+            apiKey: "AIzaSyDZGJLbbPA1BFqNZo1gRQOqNCvrYeydon8",
+            authDomain: "cetak-nota-toko.firebaseapp.com",
+            projectId: "cetak-nota-toko",
+            storageBucket: "cetak-nota-toko.firebasestorage.app",
+            messagingSenderId: "860410726013",
+            appId: "1:860410726013:web:c87a09c77f0c324ee2d314"
+        };
+
+        const firebaseConfig = typeof __firebase_config !== 'undefined' 
+            ? JSON.parse(__firebase_config) 
+            : defaultFirebaseConfig;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let firebaseDiagnosticMessage = "Menginisialisasi modul...";
+
+        window.showFirebaseDiagnostics = function() {
+            const currentBadge = document.getElementById('firebase-status-text')?.innerText || '';
+            const msg = `[Status Firebase]: ${currentBadge}\n[Detail]: ${firebaseDiagnosticMessage}\n[Project ID]: ${firebaseConfig.projectId || 'N/A'}`;
+            console.log(msg);
+            
+            // Buat toast notifikasi visual tanpa memicu browser alert()
+            let toast = document.getElementById('firebase-debug-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'firebase-debug-toast';
+                toast.className = 'fixed bottom-4 right-4 z-50 max-w-sm bg-slate-900 border border-slate-700 text-slate-200 text-xs p-3 rounded-xl shadow-2xl space-y-1 transition-all';
+                document.body.appendChild(toast);
+            }
+            toast.innerHTML = `
+                <div class="flex items-center justify-between font-bold text-white border-b border-slate-800 pb-1">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-server text-brand-400"></i> Info Status Firebase</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-white">&times;</button>
+                </div>
+                <p class="text-[11px] text-slate-300 mt-1">${firebaseDiagnosticMessage}</p>
+                <p class="text-[10px] text-slate-500 font-mono">Project: ${firebaseConfig.projectId}</p>
+            `;
+            setTimeout(() => { if (toast && toast.parentElement) toast.remove(); }, 6000);
+        };
+
+        function updateFirebaseStatusUI(status, message, detail = "") {
+            const badge = document.getElementById('firebase-status-badge');
+            const dot = document.getElementById('firebase-status-dot');
+            const dotMobile = document.getElementById('firebase-status-dot-mobile');
+            const text = document.getElementById('firebase-status-text');
+            if (detail) firebaseDiagnosticMessage = detail;
+            if (!badge || !dot || !text) return;
+
+            if (status === 'connected') {
+                badge.className = "cursor-pointer flex items-center gap-1.5 px-2.5 py-1 bg-emerald-950/80 border border-emerald-700/60 text-emerald-400 rounded-full text-[11px] font-medium transition-all hover:brightness-110";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                if (dotMobile) dotMobile.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                text.innerText = message || "Cloud Terhubung";
+            } else if (status === 'offline') {
+                badge.className = "cursor-pointer flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 border border-slate-700 text-slate-300 rounded-full text-[11px] font-medium transition-all hover:brightness-110";
+                dot.className = "w-2 h-2 rounded-full bg-amber-500";
+                if (dotMobile) dotMobile.className = "w-2 h-2 rounded-full bg-amber-500";
+                text.innerText = message || "Mode Lokal (Offline)";
+            } else {
+                badge.className = "cursor-pointer flex items-center gap-1.5 px-2.5 py-1 bg-amber-950/80 border border-amber-700/60 text-amber-400 rounded-full text-[11px] font-medium transition-all hover:brightness-110";
+                dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+                if (dotMobile) dotMobile.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+                text.innerText = message || "Menghubungkan Cloud...";
+            }
+        }
+
+        async function initFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Prioritaskan Auth Token lingkungan jika tersedia
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    try {
+                        const userCredential = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUser = userCredential.user;
+                    } catch (customErr) {
+                        console.warn("Gagal custom token, mencoba fallback:", customErr);
+                    }
+                }
+
+                // Jika belum login, coba anonymous authentication dengan error safety
+                if (!currentUser) {
+                    try {
+                        const userCredential = await signInAnonymously(auth);
+                        currentUser = userCredential.user;
+                    } catch (authErr) {
+                        console.warn("Anonymous Sign-In gagal/dinonaktifkan di Firebase Console:", authErr.code);
+                        firebaseDiagnosticMessage = authErr.code === 'auth/operation-not-allowed'
+                            ? "Anonymous Auth belum diaktifkan di Firebase Console (Authentication > Sign-in method > Anonymous). Mencoba akses database langsung..."
+                            : `Autentikasi: ${authErr.message}`;
+                    }
+                }
+
+                // Inisialisasi Sinkronisasi Realtime Firestore
+                initSettingsListener();
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                updateFirebaseStatusUI('offline', 'Koneksi Cloud Gagal', `Error: ${err.message}`);
+            }
+        }
+
+        function initSettingsListener() {
+            if (!db) {
+                updateFirebaseStatusUI('offline', 'DB Tidak Siap', 'Database Firestore belum siap.');
+                return;
+            }
+
+            // Path standar artefak
+            const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'main_config');
+
+            try {
+                onSnapshot(settingsDocRef, (docSnap) => {
+                    updateFirebaseStatusUI('connected', 'Cloud Terhubung Realtime', 'Terhubung & tersinkronisasi dengan Firebase Firestore.');
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        let changed = false;
+
+                        // Sinkronisasi PIN Pengaturan dari Firestore
+                        if (data.configPin && data.configPin !== localStorage.getItem('purya_jaya_config_pass')) {
+                            localStorage.setItem('purya_jaya_config_pass', data.configPin);
+                        }
+
+                        // Sinkronisasi URL Kasir POS (mendukung string kosong jika dihapus)
+                        if (typeof data.posUrl === 'string' && data.posUrl !== (localStorage.getItem('purya_jaya_url_pos') || '')) {
+                            localStorage.setItem('purya_jaya_url_pos', data.posUrl);
+                            changed = true;
+                        }
+
+                        // Sinkronisasi URL Arus Kas & Piutang (mendukung string kosong jika dihapus)
+                        if (typeof data.cashflowUrl === 'string' && data.cashflowUrl !== (localStorage.getItem('purya_jaya_url_cashflow') || '')) {
+                            localStorage.setItem('purya_jaya_url_cashflow', data.cashflowUrl);
+                            changed = true;
+                        }
+
+                        // Sinkronisasi Status Kunci Tombol Kasir POS & Arus Kas
+                        if (typeof data.posLocked === 'boolean') {
+                            const incomingPosLock = data.posLocked ? '1' : '0';
+                            if (incomingPosLock !== (localStorage.getItem('purya_jaya_lock_pos') || '0')) {
+                                localStorage.setItem('purya_jaya_lock_pos', incomingPosLock);
+                                changed = true;
+                            }
+                        }
+                        if (typeof data.cashflowLocked === 'boolean') {
+                            const incomingCfLock = data.cashflowLocked ? '1' : '0';
+                            if (incomingCfLock !== (localStorage.getItem('purya_jaya_lock_cashflow') || '0')) {
+                                localStorage.setItem('purya_jaya_lock_cashflow', incomingCfLock);
+                                changed = true;
+                            }
+                        }
+
+                        // Sinkronisasi Daftar URL Tambahan (Custom Apps)
+                        if (Array.isArray(data.customApps)) {
+                            const incomingJson = JSON.stringify(data.customApps);
+                            const currentJson = localStorage.getItem('purya_jaya_custom_apps') || '[]';
+                            if (incomingJson !== currentJson) {
+                                localStorage.setItem('purya_jaya_custom_apps', incomingJson);
+                                changed = true;
+                            }
+                        }
+
+                        // Sinkronisasi Urutan Posisi Tombol Aplikasi
+                        if (Array.isArray(data.appOrder)) {
+                            const incomingOrder = JSON.stringify(data.appOrder);
+                            const currentOrder = localStorage.getItem('purya_jaya_app_order') || '[]';
+                            if (incomingOrder !== currentOrder) {
+                                localStorage.setItem('purya_jaya_app_order', incomingOrder);
+                                changed = true;
+                            }
+                        }
+
+                        // Sinkronisasi Metode Buka Aplikasi
+                        if (data.openMode && data.openMode !== localStorage.getItem('purya_jaya_open_mode')) {
+                            localStorage.setItem('purya_jaya_open_mode', data.openMode);
+                            changed = true;
+                        }
+
+                        if (changed && typeof loadAppFrames === 'function') {
+                            loadAppFrames();
+                        }
+                    } else {
+                        // Jika dokumen di Firestore belum ada, inisialisasi dengan nilai saat ini
+                        const currentConfig = {
+                            posUrl: localStorage.getItem('purya_jaya_url_pos') || '',
+                            cashflowUrl: localStorage.getItem('purya_jaya_url_cashflow') || '',
+                            posLocked: localStorage.getItem('purya_jaya_lock_pos') === '1',
+                            cashflowLocked: localStorage.getItem('purya_jaya_lock_cashflow') === '1',
+                            customApps: JSON.parse(localStorage.getItem('purya_jaya_custom_apps') || '[]'),
+                            appOrder: JSON.parse(localStorage.getItem('purya_jaya_app_order') || '["pos","cashflow"]'),
+                            openMode: localStorage.getItem('purya_jaya_open_mode') || 'embed',
+                            configPin: localStorage.getItem('purya_jaya_config_pass') || window.DEFAULT_PASS || '1234',
+                            updatedAt: new Date().toISOString()
+                        };
+                        window.syncConfigToFirestore(currentConfig);
+                    }
+                }, (error) => {
+                    console.warn("Firestore snapshot warning/denied:", error);
+                    if (error.code === 'permission-denied') {
+                        updateFirebaseStatusUI('offline', 'Izin Ditolak (Rules)', 'Firestore Rule menolak akses dokumen. Pastikan Firestore Rules mengizinkan read/write pada /artifacts/{appId}/...');
+                    } else {
+                        updateFirebaseStatusUI('offline', 'Gagal Sinkronisasi', error.message);
+                    }
+                });
+            } catch (snapErr) {
+                console.error("Snapshot listener fail:", snapErr);
+                updateFirebaseStatusUI('offline', 'Listener Gagal', snapErr.message);
+            }
+        }
+
+        window.syncConfigToFirestore = async function(configData) {
+            if (!db) return;
+            try {
+                const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'main_config');
+                await setDoc(settingsDocRef, configData, { merge: true });
+                updateFirebaseStatusUI('connected', 'Tersimpan di Cloud', 'Pengaturan berhasil diperbarui ke Firestore.');
+            } catch (err) {
+                console.error("Gagal simpan ke Firestore:", err);
+                updateFirebaseStatusUI('offline', 'Simpan Gagal (Cek Rule)', err.message);
+            }
+        };
+        // Mulai koneksi Firebase
+        initFirebase();
+    </script>
+</body>
+</html>
