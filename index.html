@@ -12,10 +12,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Purya Jaya">
     <meta name="application-name" content="Portal Aplikasi Purya Jaya">
-    <!-- Web App Manifest & Ikon Resmi PWA (WebAPK) -->
-    <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-    <link rel="apple-touch-icon" href="./icon-192.png">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -31,15 +27,8 @@
         }
     </script>
 
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <!-- SheetJS (xlsx-js-style) CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
-
-    <!-- FontAwesome 6 & Lucide Icons -->
+    <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
 
     <!-- Google Font Inter -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
@@ -79,6 +68,28 @@
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* Proteksi tombol status Cloud Mobile dari reset CSS tema Blogger induk */
+        #firebase-status-badge-mobile {
+            width: auto !important;
+            min-width: max-content !important;
+            padding-left: 8px !important;
+            padding-right: 8px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            overflow: visible !important;
+        }
+        #firebase-status-text-mobile {
+            display: inline-block !important;
+            width: auto !important;
+            height: auto !important;
+            font-size: 10px !important;
+            line-height: 1 !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            text-indent: 0 !important;
+            white-space: nowrap !important;
+        }
         /* Perbaikan presisi tinggi penuh 100vh dikurangi tinggi header (96px di HP, 56px di Desktop) */
         .portal-main-area {
             height: calc(100vh - 96px) !important;
@@ -121,24 +132,25 @@
         <!-- AREA TENGAH: BRANDING (BARIS 1 DI HP) & MENU APLIKASI (BARIS 2 DI HP) -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-4 min-w-0 flex-1 lg:justify-center">
             <!-- Baris 1 di HP: Branding Nama Toko + Tombol Kanan Mobile -->
-            <div class="flex items-center justify-between sm:justify-start gap-2 min-w-0 flex-shrink-0">
+            <div class="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2 min-w-0 flex-shrink-0">
                 <!-- Branding: Logo, Judul & Sub Judul -->
-                <div class="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1 sm:flex-initial">
+                <div class="flex items-center space-x-1.5 sm:space-x-3 min-w-0 flex-1 sm:flex-initial">
                     <img src="data:image/jpeg;base64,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" alt="Logo Purya Jaya" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl object-cover bg-white shadow-lg shadow-red-950/60 border border-red-500/30 flex-shrink-0">
                     <div class="text-left min-w-0 flex-1 sm:flex-initial">
-                        <h1 class="font-extrabold text-xs sm:text-xl text-red-500 tracking-wide sm:tracking-wider leading-tight truncate drop-shadow-[0_2px_10px_rgba(239,68,68,0.35)]">TOKO BESI PURYA JAYA</h1>
-                        <p class="text-[11px] text-red-200/70 mt-0.5 hidden md:block font-medium">Sistem Terintegrasi Kasir POS & Arus Kas Konsolidasi</p>
+                        <h1 id="portal-app-title" class="font-extrabold text-[11px] sm:text-xl text-red-500 tracking-wide sm:tracking-wider leading-tight truncate drop-shadow-[0_2px_10px_rgba(239,68,68,0.35)]">TOKO BESI PURYA JAYA</h1>
+                        <p id="portal-app-subtitle" class="text-[11px] text-red-200/70 mt-0.5 hidden md:block font-medium">Sistem Terintegrasi Kasir POS &amp; Arus Kas Konsolidasi</p>
                     </div>
                 </div>
 
-                <!-- Grup Tombol Khusus Mobile (Tampil sejajar dengan Nama Toko di HP agar tidak menutupi menu) -->
+                <!-- Grup Tombol Khusus Mobile (Tampil sejajar dengan Nama Toko di HP dengan label status Cloud yang jelas & tidak terpotong) -->
                 <div class="flex sm:hidden items-center gap-1 flex-shrink-0">
-                    <button id="btn-install-mobile" onclick="openInstallModal()" title="Instal Aplikasi di HP" class="px-2 h-7 rounded-lg bg-gradient-to-r from-red-700 to-rose-600 hover:from-red-600 hover:to-rose-500 border border-red-500/40 text-white text-[10px] font-bold flex items-center gap-1 shadow flex-shrink-0">
-                        <i class="fa-solid fa-download text-[10px]"></i>
+                    <button id="btn-install-mobile" onclick="openInstallModal()" title="Instal Aplikasi di HP" class="px-1.5 h-7 rounded-lg bg-gradient-to-r from-red-700 to-rose-600 hover:from-red-600 hover:to-rose-500 border border-red-500/40 text-white text-[10px] font-bold flex items-center gap-1 shadow flex-shrink-0">
+                        <i class="fa-solid fa-download text-[9px]"></i>
                         <span>Instal</span>
                     </button>
-                    <div onclick="showFirebaseDiagnostics()" title="Status Cloud" class="cursor-pointer flex items-center justify-center w-7 h-7 bg-black/35 border border-red-900/50 rounded-lg flex-shrink-0">
-                        <span id="firebase-status-dot-mobile" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <div id="firebase-status-badge-mobile" role="button" tabindex="0" onclick="showFirebaseDiagnostics()" title="Status Cloud & Sinkronisasi Manual" class="cursor-pointer inline-flex items-center gap-1 px-2 h-7 bg-emerald-950/90 border border-emerald-600/70 text-emerald-300 rounded-lg text-[10px] font-semibold leading-none whitespace-nowrap flex-shrink-0 transition-all active:scale-95">
+                        <span id="firebase-status-dot-mobile" class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
+                        <span id="firebase-status-text-mobile" class="inline-block whitespace-nowrap text-emerald-200 font-semibold">Cloud Siap</span>
                     </div>
                     <button onclick="reloadActiveApp()" title="Muat Ulang" class="w-7 h-7 rounded-lg bg-black/35 hover:bg-red-950/80 text-red-100/80 hover:text-white flex items-center justify-center border border-red-900/50 flex-shrink-0">
                         <i class="fa-solid fa-rotate-right text-[11px]"></i>
@@ -190,10 +202,10 @@
                 <i class="fa-solid fa-mobile-screen-button text-[10px]"></i> Mode App
             </span>
 
-            <!-- Status Firebase -->
-            <div id="firebase-status-badge" onclick="showFirebaseDiagnostics()" title="Klik untuk cek status detail" class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1 bg-amber-950/80 border border-amber-700/60 text-amber-400 rounded-full text-[11px] font-medium transition-all hover:brightness-110 flex-shrink-0">
+            <!-- Status Firebase (Hemat Kuota Read: Cache Lokal + Sync Manual) -->
+            <div id="firebase-status-badge" onclick="showFirebaseDiagnostics()" title="Klik untuk cek status detail atau tarik pembaruan dari Cloud" class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1 bg-amber-950/80 border border-amber-700/60 text-amber-400 rounded-full text-[11px] font-medium transition-all hover:brightness-110 flex-shrink-0">
                 <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                <span id="firebase-status-text" class="hidden xl:inline">Menghubungkan Cloud...</span>
+                <span id="firebase-status-text">Menghubungkan Cloud...</span>
             </div>
 
             <!-- Quick Action: Muat Ulang Aplikasi Aktif -->
@@ -279,7 +291,7 @@
                 <div class="flex items-center gap-2.5">
                     <img src="data:image/jpeg;base64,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" alt="Logo Purya Jaya" class="w-8 h-8 rounded-xl object-cover bg-white shadow-lg shadow-red-950/60 border border-red-500/30 flex-shrink-0">
                     <div>
-                        <h3 class="font-bold text-sm text-white">Instal Aplikasi Purya Jaya</h3>
+                        <h3 id="install-modal-title" class="font-bold text-sm text-white">Instal Aplikasi Purya Jaya</h3>
                         <p class="text-[11px] text-slate-400">Siap pasang di HP (Android/iOS) &amp; PC</p>
                     </div>
                 </div>
@@ -391,24 +403,71 @@
     </div>
 
     <!-- MODAL PENGATURAN LINK APLIKASI -->
-    <div id="modal-config" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-[#140709] border border-red-900/60 w-full max-w-md rounded-2xl shadow-2xl p-6 text-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
+    <div id="modal-config" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-start sm:items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+        <div class="bg-[#140709] border border-red-900/60 w-full max-w-md rounded-2xl shadow-2xl p-4 sm:p-6 my-auto text-slate-200 max-h-[92dvh] overflow-y-auto custom-scrollbar">
+            <div class="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-800 mb-4 sm:mb-5">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-brand-600/20 text-brand-400 border border-brand-500/30 flex items-center justify-center">
+                    <div class="w-8 h-8 rounded-lg bg-brand-600/20 text-brand-400 border border-brand-500/30 flex items-center justify-center flex-shrink-0">
                         <i class="fa-solid fa-sliders text-sm"></i>
                     </div>
                     <div>
                         <h3 class="font-bold text-sm text-white">Pengaturan Link Aplikasi</h3>
-                        <p class="text-[11px] text-slate-400">Atur URL tujuan & keamanan tombol Kasir/Arus Kas</p>
+                        <p class="text-[11px] text-slate-400">Atur identitas, URL tujuan &amp; keamanan tombol</p>
                     </div>
                 </div>
-                <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-all">
-                    <i class="fa-solid fa-xmark text-base"></i>
-                </button>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button type="button" onclick="syncConfigFromCloud(true)" title="Tarik pengaturan terbaru dari Cloud Firestore sekarang" class="px-2.5 py-1.5 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-700/50 text-[11px] font-semibold flex items-center gap-1 transition-all">
+                        <i class="fa-solid fa-cloud-arrow-down text-xs"></i> Sync Cloud
+                    </button>
+                    <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-all">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
             </div>
 
             <div class="space-y-4 text-xs">
+                <!-- Pengaturan Identitas Nama & Sub Nama Aplikasi -->
+                <div class="p-3.5 rounded-xl bg-slate-900/95 border border-brand-500/40 shadow-inner space-y-3">
+                    <div class="flex items-center gap-1.5 text-white font-bold border-b border-slate-800 pb-2">
+                        <i class="fa-solid fa-store text-brand-400"></i>
+                        <span>Identitas Nama Aplikasi</span>
+                    </div>
+                    <div>
+                        <label for="input-app-title" class="block font-medium text-slate-300 mb-1">Nama Aplikasi (Judul Utama)</label>
+                        <input type="text" id="input-app-title" placeholder="TOKO BESI PURYA JAYA" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors">
+                    </div>
+                    <div>
+                        <label for="input-app-subtitle" class="block font-medium text-slate-300 mb-1">Sub Nama Aplikasi (Subjudul)</label>
+                        <input type="text" id="input-app-subtitle" placeholder="Sistem Terintegrasi Kasir POS & Arus Kas Konsolidasi" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors">
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="syncConfigFromCloud(true)" title="Tarik pengaturan terbaru dari Cloud Firestore sekarang" class="px-2.5 py-1.5 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-700/50 text-[11px] font-semibold flex items-center gap-1 transition-all">
+                        <i class="fa-solid fa-cloud-arrow-down text-xs"></i> Sync Cloud
+                    </button>
+                    <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-all">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-4 text-xs">
+                <!-- Pengaturan Identitas Nama & Sub Nama Aplikasi -->
+                <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+                    <div class="flex items-center gap-1.5 text-slate-200 font-semibold border-b border-slate-800/80 pb-2">
+                        <i class="fa-solid fa-store text-brand-400"></i>
+                        <span>Identitas Nama Aplikasi</span>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-300 mb-1">Nama Aplikasi (Judul Utama)</label>
+                        <input type="text" id="input-app-title" placeholder="TOKO BESI PURYA JAYA" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-300 mb-1">Sub Nama Aplikasi (Subjudul)</label>
+                        <input type="text" id="input-app-subtitle" placeholder="Sistem Terintegrasi Kasir POS & Arus Kas Konsolidasi" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors">
+                    </div>
+                </div>
+
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                         <label class="font-medium text-slate-300">
@@ -510,13 +569,18 @@
                     Batal
                 </button>
                 <button onclick="saveAppConfig()" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-md transition-all flex items-center gap-1.5">
-                    <i class="fa-solid fa-floppy-disk"></i> Simpan & Terapkan
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan &amp; Terapkan
                 </button>
             </div>
         </div>
     </div>
 
     <script>
+        const STORAGE_KEY_APP_TITLE = 'purya_jaya_app_title';
+        const STORAGE_KEY_APP_SUBTITLE = 'purya_jaya_app_subtitle';
+        const DEFAULT_APP_TITLE = 'TOKO BESI PURYA JAYA';
+        const DEFAULT_APP_SUBTITLE = 'Sistem Terintegrasi Kasir POS & Arus Kas Konsolidasi';
+
         const STORAGE_KEY_POS = 'purya_jaya_url_pos';
         const STORAGE_KEY_CASHFLOW = 'purya_jaya_url_cashflow';
         const STORAGE_KEY_LOCK_POS = 'purya_jaya_lock_pos';
@@ -525,6 +589,7 @@
         const STORAGE_KEY_APP_ORDER = 'purya_jaya_app_order';
         const STORAGE_KEY_MODE = 'purya_jaya_open_mode';
         const STORAGE_KEY_PASS = 'purya_jaya_config_pass';
+        const STORAGE_KEY_CACHE_TS = 'purya_jaya_config_cache_ts';
         window.DEFAULT_PASS = '1234';
 
         let tempCustomApps = [];
@@ -545,11 +610,71 @@
             return canvas.toDataURL('image/png');
         }
 
+        function getAppBranding() {
+            const title = (localStorage.getItem(STORAGE_KEY_APP_TITLE) || '').trim() || DEFAULT_APP_TITLE;
+            const subtitle = (localStorage.getItem(STORAGE_KEY_APP_SUBTITLE) || '').trim() || DEFAULT_APP_SUBTITLE;
+            return { title, subtitle };
+        }
+
+        function applyAppBrandingUI() {
+            const { title, subtitle } = getAppBranding();
+            const titleEl = document.getElementById('portal-app-title');
+            const subtitleEl = document.getElementById('portal-app-subtitle');
+
+            if (titleEl) titleEl.textContent = title;
+            if (subtitleEl) subtitleEl.textContent = subtitle;
+        }
+
         function initBloggerPwaManifest() {
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js')
-                    .then((reg) => console.log('Service Worker aktif:', reg.scope))
-                    .catch((err) => console.warn('Gagal mendaftarkan Service Worker:', err));
+            try {
+                const img = new Image();
+                img.onload = function() {
+                    const icon192 = generatePwaIconPng(img, 192);
+                    const icon512 = generatePwaIconPng(img, 512);
+
+                    const existingAppleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+                    if (existingAppleIcon) existingAppleIcon.remove();
+                    const appleIcon = document.createElement('link');
+                    appleIcon.rel = 'apple-touch-icon';
+                    appleIcon.href = icon192;
+                    document.head.appendChild(appleIcon);
+
+                    const existingFavIcon = document.querySelector('link[rel="icon"]');
+                    if (existingFavIcon) existingFavIcon.remove();
+                    const favIcon = document.createElement('link');
+                    favIcon.rel = 'icon';
+                    favIcon.type = 'image/png';
+                    favIcon.href = icon192;
+                    document.head.appendChild(favIcon);
+
+                    const manifestData = {
+                        name: 'Portal Aplikasi Purya Jaya',
+                        short_name: 'Purya Jaya',
+                        description: 'Sistem Terpadu POS & Arus Kas - Toko Besi Purya Jaya',
+                        id: window.location.origin + window.location.pathname,
+                        start_url: window.location.origin + window.location.pathname,
+                        scope: window.location.origin + '/',
+                        display: 'standalone',
+                        orientation: 'any',
+                        theme_color: '#b91c1c',
+                        background_color: '#0f172a',
+                        icons: [
+                            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                        ]
+                    };
+
+                    const existingManifest = document.querySelector('link[rel="manifest"]');
+                    if (existingManifest) existingManifest.remove();
+                    const base64Manifest = btoa(unescape(encodeURIComponent(JSON.stringify(manifestData))));
+                    const manifestLink = document.createElement('link');
+                    manifestLink.rel = 'manifest';
+                    manifestLink.href = 'data:application/manifest+json;base64,' + base64Manifest;
+                    document.head.appendChild(manifestLink);
+                };
+                img.src = PJ_LOGO_DATA_URI;
+            } catch (err) {
+                console.warn('Peringatan pengaturan manifest PWA:', err);
             }
         }
 
@@ -703,7 +828,6 @@
         function getAppUrls() {
             const customApps = getCustomApps();
             return {
-                // Default dikosongkan agar tidak error 404 di Blogger saat pertama kali dipasang
                 pos: localStorage.getItem(STORAGE_KEY_POS) || '',
                 cashflow: localStorage.getItem(STORAGE_KEY_CASHFLOW) || '',
                 posLocked: localStorage.getItem(STORAGE_KEY_LOCK_POS) === '1',
@@ -888,6 +1012,9 @@
 
         function openConfigModal() {
             const urls = getAppUrls();
+            const branding = getAppBranding();
+            document.getElementById('input-app-title').value = branding.title;
+            document.getElementById('input-app-subtitle').value = branding.subtitle;
             document.getElementById('input-url-pos').value = urls.pos;
             document.getElementById('input-url-cashflow').value = urls.cashflow;
             document.getElementById('input-lock-pos').checked = !!urls.posLocked;
@@ -934,6 +1061,8 @@
         }
 
         async function saveAppConfig() {
+            const appTitle = document.getElementById('input-app-title').value.trim() || DEFAULT_APP_TITLE;
+            const appSubtitle = document.getElementById('input-app-subtitle').value.trim() || DEFAULT_APP_SUBTITLE;
             const posUrl = document.getElementById('input-url-pos').value.trim();
             const cashflowUrl = document.getElementById('input-url-cashflow').value.trim();
             const posLocked = document.getElementById('input-lock-pos').checked;
@@ -954,7 +1083,9 @@
 
             const normalizedOrder = normalizeAppOrder(tempAppOrder, validCustomApps);
 
-            // Simpan atau hapus URL jika dikosongkan
+            // Simpan ke localStorage & perbarui stempel waktu cache TTL
+            localStorage.setItem(STORAGE_KEY_APP_TITLE, appTitle);
+            localStorage.setItem(STORAGE_KEY_APP_SUBTITLE, appSubtitle);
             localStorage.setItem(STORAGE_KEY_POS, posUrl);
             localStorage.setItem(STORAGE_KEY_CASHFLOW, cashflowUrl);
             localStorage.setItem(STORAGE_KEY_LOCK_POS, posLocked ? '1' : '0');
@@ -963,12 +1094,17 @@
             localStorage.setItem(STORAGE_KEY_APP_ORDER, JSON.stringify(normalizedOrder));
             if (newPass) localStorage.setItem(STORAGE_KEY_PASS, newPass);
             localStorage.setItem(STORAGE_KEY_MODE, mode);
+            localStorage.setItem(STORAGE_KEY_CACHE_TS, String(Date.now()));
 
-            // Sinkronisasi data lengkap (URL, Status Kunci, Urutan Tombol, Custom Apps, Mode, dan PIN) ke Firebase Firestore jika terhubung
+            applyAppBrandingUI();
+
+            // Sinkronisasi data lengkap (Identitas Nama, URL, Status Kunci, Urutan Tombol, Custom Apps, Mode, dan PIN) ke Firebase Firestore jika terhubung
             if (window.syncConfigToFirestore) {
                 try {
                     const currentPass = newPass || getConfigPassword();
                     await window.syncConfigToFirestore({
+                        appTitle: appTitle,
+                        appSubtitle: appSubtitle,
                         posUrl: posUrl,
                         cashflowUrl: cashflowUrl,
                         posLocked: posLocked,
@@ -1188,7 +1324,7 @@
             return custom ? custom.url : '';
         }
 
-        // Fitur Baru: Muat ulang iframe aktif tanpa me-reload seluruh halaman portal
+        // Muat ulang iframe aktif tanpa me-reload seluruh halaman portal
         function reloadActiveApp() {
             if (isAppLocked(window.currentActiveApp)) {
                 showPortalToast('Aplikasi "' + getAppDisplayName(window.currentActiveApp) + '" sedang dikunci.', 'error');
@@ -1214,7 +1350,7 @@
             }, 800);
         }
 
-        // Fitur Baru: Buka aplikasi aktif di Tab Baru kapan saja
+        // Buka aplikasi aktif di Tab Baru kapan saja
         function openActiveAppNewTab() {
             if (isAppLocked(window.currentActiveApp)) {
                 showPortalToast('Aplikasi "' + getAppDisplayName(window.currentActiveApp) + '" sedang dikunci.', 'error');
@@ -1228,7 +1364,7 @@
             }
         }
 
-        // Fitur Baru: Mode Layar Penuh (Fullscreen)
+        // Mode Layar Penuh (Fullscreen)
         function togglePortalFullscreen() {
             const icon = document.getElementById('icon-fullscreen');
             if (!document.fullscreenElement) {
@@ -1321,7 +1457,7 @@
                     try {
                         iframeCashflow.contentWindow.renderOverview();
                     } catch (e) {
-                        // Handled cross-origin frame restriction gracefully
+                        // Pembatasan frame lintas domain ditangani dengan aman
                     }
                 }
             }
@@ -1331,6 +1467,7 @@
 
         // Jalankan saat pertama kali dimuat
         window.onload = function() {
+            applyAppBrandingUI();
             initBloggerPwaManifest();
             updateStandaloneInstallUI();
             loadAppFrames();
@@ -1339,11 +1476,11 @@
         };
     </script>
 
-    <!-- FIREBASE MODULE INTEGRATION -->
+    <!-- FIREBASE MODULE INTEGRATION (OPTIMASI HEMAT KUOTA READ DENGAN CACHE TTL + FETCH SEKALI) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'cetak-nota-toko';
         const defaultFirebaseConfig = {
@@ -1359,62 +1496,204 @@
             ? JSON.parse(__firebase_config) 
             : defaultFirebaseConfig;
 
+        const CACHE_TS_KEY = 'purya_jaya_config_cache_ts';
+        const CACHE_TTL_MS = 12 * 60 * 60 * 1000; // Cache berlaku 12 jam (0 read Firestore selama cache valid)
+
         let db = null;
         let auth = null;
         let currentUser = null;
-        let firebaseDiagnosticMessage = "Menginisialisasi modul...";
+        let isFirebaseInitialized = false;
+        let firebaseDiagnosticMessage = "Menginisialisasi modul hemat kuota...";
+
+        function isLocalCacheFresh() {
+            const ts = Number(localStorage.getItem(CACHE_TS_KEY) || 0);
+            if (!ts || Number.isNaN(ts)) return false;
+            const hasAnyConfig =
+                localStorage.getItem('purya_jaya_url_pos') !== null ||
+                localStorage.getItem('purya_jaya_url_cashflow') !== null;
+            return hasAnyConfig && (Date.now() - ts) < CACHE_TTL_MS;
+        }
+
+        function formatLastSyncLabel() {
+            const ts = Number(localStorage.getItem(CACHE_TS_KEY) || 0);
+            if (!ts) return 'Belum pernah disinkronkan';
+            try {
+                const d = new Date(ts);
+                return d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+            } catch (e) {
+                return 'Tersimpan di perangkat';
+            }
+        }
+
+        function applyCloudConfigData(data) {
+            if (!data || typeof data !== 'object') return false;
+            let changed = false;
+            let brandingChanged = false;
+
+            // Sinkronisasi Nama & Sub Nama Aplikasi dari Firestore
+            if (typeof data.appTitle === 'string' && data.appTitle.trim() && data.appTitle.trim() !== (localStorage.getItem('purya_jaya_app_title') || '')) {
+                localStorage.setItem('purya_jaya_app_title', data.appTitle.trim());
+                brandingChanged = true;
+                changed = true;
+            }
+            if (typeof data.appSubtitle === 'string' && data.appSubtitle.trim() && data.appSubtitle.trim() !== (localStorage.getItem('purya_jaya_app_subtitle') || '')) {
+                localStorage.setItem('purya_jaya_app_subtitle', data.appSubtitle.trim());
+                brandingChanged = true;
+                changed = true;
+            }
+            if (brandingChanged) {
+                if (typeof applyAppBrandingUI === 'function') applyAppBrandingUI();
+            }
+
+            // Sinkronisasi PIN Pengaturan dari Firestore
+            if (data.configPin && data.configPin !== localStorage.getItem('purya_jaya_config_pass')) {
+                localStorage.setItem('purya_jaya_config_pass', data.configPin);
+            }
+
+            // Sinkronisasi URL Kasir POS (mendukung string kosong jika dihapus)
+            if (typeof data.posUrl === 'string' && data.posUrl !== (localStorage.getItem('purya_jaya_url_pos') || '')) {
+                localStorage.setItem('purya_jaya_url_pos', data.posUrl);
+                changed = true;
+            }
+
+            // Sinkronisasi URL Arus Kas & Piutang (mendukung string kosong jika dihapus)
+            if (typeof data.cashflowUrl === 'string' && data.cashflowUrl !== (localStorage.getItem('purya_jaya_url_cashflow') || '')) {
+                localStorage.setItem('purya_jaya_url_cashflow', data.cashflowUrl);
+                changed = true;
+            }
+
+            // Sinkronisasi Status Kunci Tombol Kasir POS & Arus Kas
+            if (typeof data.posLocked === 'boolean') {
+                const incomingPosLock = data.posLocked ? '1' : '0';
+                if (incomingPosLock !== (localStorage.getItem('purya_jaya_lock_pos') || '0')) {
+                    localStorage.setItem('purya_jaya_lock_pos', incomingPosLock);
+                    changed = true;
+                }
+            }
+            if (typeof data.cashflowLocked === 'boolean') {
+                const incomingCfLock = data.cashflowLocked ? '1' : '0';
+                if (incomingCfLock !== (localStorage.getItem('purya_jaya_lock_cashflow') || '0')) {
+                    localStorage.setItem('purya_jaya_lock_cashflow', incomingCfLock);
+                    changed = true;
+                }
+            }
+
+            // Sinkronisasi Daftar URL Tambahan (Custom Apps)
+            if (Array.isArray(data.customApps)) {
+                const incomingJson = JSON.stringify(data.customApps);
+                const currentJson = localStorage.getItem('purya_jaya_custom_apps') || '[]';
+                if (incomingJson !== currentJson) {
+                    localStorage.setItem('purya_jaya_custom_apps', incomingJson);
+                    changed = true;
+                }
+            }
+
+            // Sinkronisasi Urutan Posisi Tombol Aplikasi
+            if (Array.isArray(data.appOrder)) {
+                const incomingOrder = JSON.stringify(data.appOrder);
+                const currentOrder = localStorage.getItem('purya_jaya_app_order') || '[]';
+                if (incomingOrder !== currentOrder) {
+                    localStorage.setItem('purya_jaya_app_order', incomingOrder);
+                    changed = true;
+                }
+            }
+
+            // Sinkronisasi Metode Buka Aplikasi
+            if (data.openMode && data.openMode !== localStorage.getItem('purya_jaya_open_mode')) {
+                localStorage.setItem('purya_jaya_open_mode', data.openMode);
+                changed = true;
+            }
+
+            return changed;
+        }
 
         window.showFirebaseDiagnostics = function() {
             const currentBadge = document.getElementById('firebase-status-text')?.innerText || '';
-            const msg = `[Status Firebase]: ${currentBadge}\n[Detail]: ${firebaseDiagnosticMessage}\n[Project ID]: ${firebaseConfig.projectId || 'N/A'}`;
+            const lastSyncStr = formatLastSyncLabel();
+            const msg = `[Status Firebase]: ${currentBadge}\n[Detail]: ${firebaseDiagnosticMessage}\n[Sinkronisasi Terakhir]: ${lastSyncStr}\n[Project ID]: ${firebaseConfig.projectId || 'N/A'}`;
             console.log(msg);
             
-            // Buat toast notifikasi visual tanpa memicu browser alert()
+            // Buat toast notifikasi visual dengan tombol tarik sinkronisasi manual (tanpa alert)
             let toast = document.getElementById('firebase-debug-toast');
             if (!toast) {
                 toast = document.createElement('div');
                 toast.id = 'firebase-debug-toast';
-                toast.className = 'fixed bottom-4 right-4 z-50 max-w-sm bg-slate-900 border border-slate-700 text-slate-200 text-xs p-3 rounded-xl shadow-2xl space-y-1 transition-all';
+                toast.className = 'fixed bottom-4 right-4 z-50 max-w-sm bg-slate-900 border border-slate-700 text-slate-200 text-xs p-3.5 rounded-xl shadow-2xl space-y-2 transition-all';
                 document.body.appendChild(toast);
             }
             toast.innerHTML = `
-                <div class="flex items-center justify-between font-bold text-white border-b border-slate-800 pb-1">
-                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-server text-brand-400"></i> Info Status Firebase</span>
-                    <button onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-white">&times;</button>
+                <div class="flex items-center justify-between font-bold text-white border-b border-slate-800 pb-1.5">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-server text-brand-400"></i> Info Status Cloud (Hemat Kuota)</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-white text-sm leading-none px-1">&times;</button>
                 </div>
-                <p class="text-[11px] text-slate-300 mt-1">${firebaseDiagnosticMessage}</p>
-                <p class="text-[10px] text-slate-500 font-mono">Project: ${firebaseConfig.projectId}</p>
+                <p class="text-[11px] text-slate-300 leading-relaxed">${firebaseDiagnosticMessage}</p>
+                <div class="text-[10px] text-slate-400 space-y-0.5 font-mono bg-slate-950/80 p-2 rounded-lg border border-slate-800">
+                    <div>Sync Terakhir: ${lastSyncStr}</div>
+                    <div>Project: ${firebaseConfig.projectId}</div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button onclick="window.syncConfigFromCloud(true)" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-semibold flex items-center gap-1.5 transition-all shadow">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Tarik Pembaruan Sekarang
+                    </button>
+                </div>
             `;
-            setTimeout(() => { if (toast && toast.parentElement) toast.remove(); }, 6000);
+            clearTimeout(window._diagToastTimer);
+            window._diagToastTimer = setTimeout(() => { if (toast && toast.parentElement) toast.remove(); }, 8000);
         };
 
         function updateFirebaseStatusUI(status, message, detail = "") {
             const badge = document.getElementById('firebase-status-badge');
+            const badgeMobile = document.getElementById('firebase-status-badge-mobile');
             const dot = document.getElementById('firebase-status-dot');
             const dotMobile = document.getElementById('firebase-status-dot-mobile');
             const text = document.getElementById('firebase-status-text');
+            const textMobile = document.getElementById('firebase-status-text-mobile');
             if (detail) firebaseDiagnosticMessage = detail;
-            if (!badge || !dot || !text) return;
+
+            // Label jelas untuk layar HP agar status Cloud Siap / Cache Lokal / Tersinkron selalu terbaca penuh
+            const getMobileStatusText = (msg) => {
+                if (!msg) return 'Cloud Siap';
+                if (msg.includes('Cache Lokal')) return 'Cache Lokal';
+                if (msg.includes('Cloud Siap')) return 'Cloud Siap';
+                if (msg.includes('Tersinkron')) return 'Tersinkron';
+                if (msg.includes('Tersimpan')) return 'Tersimpan';
+                if (msg.includes('Memeriksa') || msg.includes('Menghubungkan')) return 'Sync...';
+                if (msg.includes('Izin Ditolak')) return 'Cek Rules';
+                if (msg.includes('Offline') || msg.includes('Gagal')) return 'Lokal';
+                return msg;
+            };
+
+            const mobileLabel = getMobileStatusText(message);
 
             if (status === 'connected') {
-                badge.className = "cursor-pointer flex items-center gap-1.5 px-2.5 py-1 bg-emerald-950/80 border border-emerald-700/60 text-emerald-400 rounded-full text-[11px] font-medium transition-all hover:brightness-110";
-                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-                if (dotMobile) dotMobile.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-                text.innerText = message || "Cloud Terhubung";
+                if (badge) badge.className = "cursor-pointer flex items-center gap-1.5 px-2.5 py-1 bg-emerald-950/80 border border-emerald-700/60 text-emerald-400 rounded-full text-[11px] font-medium transition-all hover:brightness-110 flex-shrink-0";
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+                if (text) text.textContent = message || "Cloud Siap (Hemat Kuota)";
+
+                if (badgeMobile) badgeMobile.className = "cursor-pointer inline-flex items-center gap-1 px-2 h-7 bg-emerald-950/90 border border-emerald-600/70 text-emerald-200 rounded-lg text-[10px] font-semibold leading-none whitespace-nowrap flex-shrink-0 transition-all active:scale-95";
+                if (dotMobile) dotMobile.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0";
+                if (textMobile) textMobile.textContent = mobileLabel;
             } else if (status === 'offline') {
-                badge.className = "cursor-pointer flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 border border-slate-700 text-slate-300 rounded-full text-[11px] font-medium transition-all hover:brightness-110";
-                dot.className = "w-2 h-2 rounded-full bg-amber-500";
-                if (dotMobile) dotMobile.className = "w-2 h-2 rounded-full bg-amber-500";
-                text.innerText = message || "Mode Lokal (Offline)";
+                if (badge) badge.className = "cursor-pointer flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 border border-slate-700 text-slate-300 rounded-full text-[11px] font-medium transition-all hover:brightness-110 flex-shrink-0";
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500";
+                if (text) text.textContent = message || "Mode Lokal (Offline)";
+
+                if (badgeMobile) badgeMobile.className = "cursor-pointer inline-flex items-center gap-1 px-2 h-7 bg-slate-800 border border-slate-600 text-slate-200 rounded-lg text-[10px] font-semibold leading-none whitespace-nowrap flex-shrink-0 transition-all active:scale-95";
+                if (dotMobile) dotMobile.className = "w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0";
+                if (textMobile) textMobile.textContent = mobileLabel;
             } else {
-                badge.className = "cursor-pointer flex items-center gap-1.5 px-2.5 py-1 bg-amber-950/80 border border-amber-700/60 text-amber-400 rounded-full text-[11px] font-medium transition-all hover:brightness-110";
-                dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
-                if (dotMobile) dotMobile.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
-                text.innerText = message || "Menghubungkan Cloud...";
+                if (badge) badge.className = "cursor-pointer flex items-center gap-1.5 px-2.5 py-1 bg-amber-950/80 border border-amber-700/60 text-amber-400 rounded-full text-[11px] font-medium transition-all hover:brightness-110 flex-shrink-0";
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+                if (text) text.textContent = message || "Menghubungkan Cloud...";
+
+                if (badgeMobile) badgeMobile.className = "cursor-pointer inline-flex items-center gap-1 px-2 h-7 bg-amber-950/90 border border-amber-600/70 text-amber-200 rounded-lg text-[10px] font-semibold leading-none whitespace-nowrap flex-shrink-0 transition-all active:scale-95";
+                if (dotMobile) dotMobile.className = "w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse flex-shrink-0";
+                if (textMobile) textMobile.textContent = mobileLabel;
             }
         }
 
-        async function initFirebase() {
+        async function ensureFirebaseReady() {
+            if (isFirebaseInitialized && db) return true;
             try {
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
@@ -1438,139 +1717,120 @@
                     } catch (authErr) {
                         console.warn("Anonymous Sign-In gagal/dinonaktifkan di Firebase Console:", authErr.code);
                         firebaseDiagnosticMessage = authErr.code === 'auth/operation-not-allowed'
-                            ? "Anonymous Auth belum diaktifkan di Firebase Console (Authentication > Sign-in method > Anonymous). Mencoba akses database langsung..."
+                            ? "Anonymous Auth belum diaktifkan di Firebase Console. Mengakses database sesuai Rules publik..."
                             : `Autentikasi: ${authErr.message}`;
                     }
                 }
 
-                // Inisialisasi Sinkronisasi Realtime Firestore
-                initSettingsListener();
+                isFirebaseInitialized = true;
+                return true;
             } catch (err) {
                 console.error("Firebase init error:", err);
                 updateFirebaseStatusUI('offline', 'Koneksi Cloud Gagal', `Error: ${err.message}`);
+                return false;
             }
         }
 
-        function initSettingsListener() {
-            if (!db) {
-                updateFirebaseStatusUI('offline', 'DB Tidak Siap', 'Database Firestore belum siap.');
+        // Fetch satu kali (getDoc) dengan Cache TTL agar kuota read Firestore sangat hemat (0 read saat cache masih aktif)
+        window.syncConfigFromCloud = async function(forceRefresh = false) {
+            // Jika tidak dipaksa refresh dan cache lokal masih berlaku (< 12 jam), gunakan cache lokal tanpa read Firestore
+            if (!forceRefresh && isLocalCacheFresh()) {
+                updateFirebaseStatusUI(
+                    'connected',
+                    'Cache Lokal Aktif (0 Read)',
+                    'Menggunakan konfigurasi tersimpan (cache berlaku 12 jam) untuk menghemat kuota baca Firestore. Klik "Tarik Pembaruan Sekarang" jika admin baru saja mengubah link.'
+                );
                 return;
             }
 
-            // Path standar artefak
+            updateFirebaseStatusUI('connecting', 'Memeriksa Cloud...', 'Mengambil konfigurasi terbaru dari Firebase Firestore...');
+            const ready = await ensureFirebaseReady();
+            if (!ready || !db) return;
+
             const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'main_config');
 
             try {
-                onSnapshot(settingsDocRef, (docSnap) => {
-                    updateFirebaseStatusUI('connected', 'Cloud Terhubung Realtime', 'Terhubung & tersinkronisasi dengan Firebase Firestore.');
-                    if (docSnap.exists()) {
-                        const data = docSnap.data();
-                        let changed = false;
+                // Hanya 1x operasi getDoc (bukan onSnapshot listener terus-menerus)
+                const docSnap = await getDoc(settingsDocRef);
+                localStorage.setItem(CACHE_TS_KEY, String(Date.now()));
 
-                        // Sinkronisasi PIN Pengaturan dari Firestore
-                        if (data.configPin && data.configPin !== localStorage.getItem('purya_jaya_config_pass')) {
-                            localStorage.setItem('purya_jaya_config_pass', data.configPin);
-                        }
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    const changed = applyCloudConfigData(data);
 
-                        // Sinkronisasi URL Kasir POS (mendukung string kosong jika dihapus)
-                        if (typeof data.posUrl === 'string' && data.posUrl !== (localStorage.getItem('purya_jaya_url_pos') || '')) {
-                            localStorage.setItem('purya_jaya_url_pos', data.posUrl);
-                            changed = true;
-                        }
+                    updateFirebaseStatusUI(
+                        'connected',
+                        'Cloud Tersinkron (Hemat Kuota)',
+                        'Konfigurasi berhasil disinkronkan dari Firestore (1x read) dan disimpan ke cache lokal selama 12 jam.'
+                    );
 
-                        // Sinkronisasi URL Arus Kas & Piutang (mendukung string kosong jika dihapus)
-                        if (typeof data.cashflowUrl === 'string' && data.cashflowUrl !== (localStorage.getItem('purya_jaya_url_cashflow') || '')) {
-                            localStorage.setItem('purya_jaya_url_cashflow', data.cashflowUrl);
-                            changed = true;
-                        }
-
-                        // Sinkronisasi Status Kunci Tombol Kasir POS & Arus Kas
-                        if (typeof data.posLocked === 'boolean') {
-                            const incomingPosLock = data.posLocked ? '1' : '0';
-                            if (incomingPosLock !== (localStorage.getItem('purya_jaya_lock_pos') || '0')) {
-                                localStorage.setItem('purya_jaya_lock_pos', incomingPosLock);
-                                changed = true;
-                            }
-                        }
-                        if (typeof data.cashflowLocked === 'boolean') {
-                            const incomingCfLock = data.cashflowLocked ? '1' : '0';
-                            if (incomingCfLock !== (localStorage.getItem('purya_jaya_lock_cashflow') || '0')) {
-                                localStorage.setItem('purya_jaya_lock_cashflow', incomingCfLock);
-                                changed = true;
-                            }
-                        }
-
-                        // Sinkronisasi Daftar URL Tambahan (Custom Apps)
-                        if (Array.isArray(data.customApps)) {
-                            const incomingJson = JSON.stringify(data.customApps);
-                            const currentJson = localStorage.getItem('purya_jaya_custom_apps') || '[]';
-                            if (incomingJson !== currentJson) {
-                                localStorage.setItem('purya_jaya_custom_apps', incomingJson);
-                                changed = true;
-                            }
-                        }
-
-                        // Sinkronisasi Urutan Posisi Tombol Aplikasi
-                        if (Array.isArray(data.appOrder)) {
-                            const incomingOrder = JSON.stringify(data.appOrder);
-                            const currentOrder = localStorage.getItem('purya_jaya_app_order') || '[]';
-                            if (incomingOrder !== currentOrder) {
-                                localStorage.setItem('purya_jaya_app_order', incomingOrder);
-                                changed = true;
-                            }
-                        }
-
-                        // Sinkronisasi Metode Buka Aplikasi
-                        if (data.openMode && data.openMode !== localStorage.getItem('purya_jaya_open_mode')) {
-                            localStorage.setItem('purya_jaya_open_mode', data.openMode);
-                            changed = true;
-                        }
-
-                        if (changed && typeof loadAppFrames === 'function') {
-                            loadAppFrames();
-                        }
-                    } else {
-                        // Jika dokumen di Firestore belum ada, inisialisasi dengan nilai saat ini
-                        const currentConfig = {
-                            posUrl: localStorage.getItem('purya_jaya_url_pos') || '',
-                            cashflowUrl: localStorage.getItem('purya_jaya_url_cashflow') || '',
-                            posLocked: localStorage.getItem('purya_jaya_lock_pos') === '1',
-                            cashflowLocked: localStorage.getItem('purya_jaya_lock_cashflow') === '1',
-                            customApps: JSON.parse(localStorage.getItem('purya_jaya_custom_apps') || '[]'),
-                            appOrder: JSON.parse(localStorage.getItem('purya_jaya_app_order') || '["pos","cashflow"]'),
-                            openMode: localStorage.getItem('purya_jaya_open_mode') || 'embed',
-                            configPin: localStorage.getItem('purya_jaya_config_pass') || window.DEFAULT_PASS || '1234',
-                            updatedAt: new Date().toISOString()
-                        };
-                        window.syncConfigToFirestore(currentConfig);
+                    if (changed && typeof loadAppFrames === 'function') {
+                        loadAppFrames();
                     }
-                }, (error) => {
-                    console.warn("Firestore snapshot warning/denied:", error);
-                    if (error.code === 'permission-denied') {
-                        updateFirebaseStatusUI('offline', 'Izin Ditolak (Rules)', 'Firestore Rule menolak akses dokumen. Pastikan Firestore Rules mengizinkan read/write pada /artifacts/{appId}/...');
-                    } else {
-                        updateFirebaseStatusUI('offline', 'Gagal Sinkronisasi', error.message);
+
+                    // Jika modal pengaturan sedang terbuka, perbarui isian form secara langsung
+                    const modalConfig = document.getElementById('modal-config');
+                    if (modalConfig && !modalConfig.classList.contains('hidden') && typeof openConfigModal === 'function') {
+                        openConfigModal();
                     }
-                });
-            } catch (snapErr) {
-                console.error("Snapshot listener fail:", snapErr);
-                updateFirebaseStatusUI('offline', 'Listener Gagal', snapErr.message);
+
+                    if (forceRefresh && typeof showPortalToast === 'function') {
+                        showPortalToast(changed ? 'Konfigurasi terbaru berhasil dimuat dari Cloud!' : 'Konfigurasi sudah paling mutakhir.');
+                    }
+                } else {
+                    // Jangan lakukan setDoc otomatis saat startup untuk menghindari write yang tidak perlu
+                    updateFirebaseStatusUI(
+                        'connected',
+                        'Cloud Siap (Belum Ada Data)',
+                        'Dokumen pengaturan di Firestore belum dibuat. Klik Simpan & Terapkan di menu Pengaturan untuk menyimpan ke Cloud.'
+                    );
+                    if (forceRefresh && typeof showPortalToast === 'function') {
+                        showPortalToast('Belum ada pengaturan tersimpan di Cloud.');
+                    }
+                }
+            } catch (error) {
+                console.warn("Firestore getDoc warning/denied:", error);
+                if (error.code === 'permission-denied') {
+                    updateFirebaseStatusUI('offline', 'Izin Ditolak (Rules)', 'Firestore Rule menolak akses dokumen. Pastikan Firestore Rules mengizinkan read/write pada /artifacts/{appId}/...');
+                } else {
+                    updateFirebaseStatusUI('offline', 'Mode Lokal (Offline)', `Gagal mengambil dari Cloud: ${error.message}`);
+                }
+                if (forceRefresh && typeof showPortalToast === 'function') {
+                    showPortalToast('Gagal menarik pembaruan dari Cloud. Menggunakan data lokal.', 'error');
+                }
             }
-        }
+        };
 
         window.syncConfigToFirestore = async function(configData) {
-            if (!db) return;
+            const ready = await ensureFirebaseReady();
+            if (!ready || !db) return;
             try {
                 const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'main_config');
                 await setDoc(settingsDocRef, configData, { merge: true });
-                updateFirebaseStatusUI('connected', 'Tersimpan di Cloud', 'Pengaturan berhasil diperbarui ke Firestore.');
+                localStorage.setItem(CACHE_TS_KEY, String(Date.now()));
+                updateFirebaseStatusUI('connected', 'Tersimpan di Cloud', 'Pengaturan berhasil diperbarui ke Firestore & cache lokal diperbarui.');
             } catch (err) {
                 console.error("Gagal simpan ke Firestore:", err);
                 updateFirebaseStatusUI('offline', 'Simpan Gagal (Cek Rule)', err.message);
             }
         };
-        // Mulai koneksi Firebase
-        initFirebase();
+
+        // Hemat resource saat tab browser disembunyikan/beralih ke aplikasi lain
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                // Saat kembali ke tab, cukup perbarui tampilan status tanpa melakukan read Firestore tambahan jika cache masih segar
+                if (isLocalCacheFresh()) {
+                    updateFirebaseStatusUI(
+                        'connected',
+                        'Cache Lokal Aktif (0 Read)',
+                        'Menggunakan konfigurasi tersimpan (cache berlaku 12 jam) untuk menghemat kuota baca Firestore.'
+                    );
+                }
+            }
+        });
+
+        // Mulai pengecekan konfigurasi hemat kuota saat halaman dimuat
+        window.syncConfigFromCloud(false);
     </script>
 </body>
 </html>
